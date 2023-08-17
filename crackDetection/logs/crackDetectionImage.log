@@ -1,0 +1,89 @@
+Please ensure you are logged in to docker / docker desktop
+Level is DEBUG.Press Enter to continue.
+Reset Docker to prevent connection error
+Trying to login. If you are NOT logged in, there will be a prompt
+Authenticating with existing credentials...
+Login Succeeded
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+CURRENT_DATE:+Apr-23-23_09_17_PM
+Building crack-detection-logic docker image
+Sending build context to Docker daemon  1.536MB
+Step 1/10 : FROM python:3.8.10
+ ---> a369814a9797
+Step 2/10 : WORKDIR /app
+ ---> Using cache
+ ---> 9a4dff7a4e0c
+Step 3/10 : RUN apt update -y
+ ---> Using cache
+ ---> 5b7aceb1cb44
+Step 4/10 : RUN apt install -y libgl1-mesa-glx
+ ---> Using cache
+ ---> 9f3934b3ae8b
+Step 5/10 : RUN pip3 install opencv-python
+ ---> Using cache
+ ---> 75cdc0267df6
+Step 6/10 : RUN pip3 install opencv-contrib-python
+ ---> Using cache
+ ---> da448d97497e
+Step 7/10 : COPY requirements.txt /app
+ ---> Using cache
+ ---> 93814a9da580
+Step 8/10 : RUN pip install -r requirements.txt
+ ---> Using cache
+ ---> 39a90e864a37
+Step 9/10 : COPY . /app
+ ---> Using cache
+ ---> 93bfe99ac495
+Step 10/10 : CMD python crackDetection.py runserver 0.0.0.0:5050
+ ---> Using cache
+ ---> 0564ff674dea
+Successfully built 0564ff674dea
+Successfully tagged empower9090/crack-detection-logic:latest
+Pushing crack-detection-logic docker image
+The push refers to repository [docker.io/empower9090/crack-detection-logic]
+276e30896535: Preparing
+85a7697b1a35: Preparing
+cf83c5f75955: Preparing
+59e1e559d251: Preparing
+9123b2aa7a24: Preparing
+30dd25743daa: Preparing
+7799e0b81f78: Preparing
+019d34b1e16c: Preparing
+6ab97ebc930b: Preparing
+e726038699f2: Preparing
+b8e0cb862793: Preparing
+4b4c002ee6ca: Preparing
+cdc9dae211b4: Preparing
+7095af798ace: Preparing
+fe6a4fdbedc0: Preparing
+30dd25743daa: Waiting
+e4d0e810d54a: Preparing
+e726038699f2: Waiting
+7799e0b81f78: Waiting
+019d34b1e16c: Waiting
+4e006334a6fd: Preparing
+6ab97ebc930b: Waiting
+fe6a4fdbedc0: Waiting
+cdc9dae211b4: Waiting
+4e006334a6fd: Waiting
+7095af798ace: Waiting
+b8e0cb862793: Waiting
+4b4c002ee6ca: Waiting
+9123b2aa7a24: Layer already exists
+59e1e559d251: Layer already exists
+cf83c5f75955: Layer already exists
+85a7697b1a35: Layer already exists
+30dd25743daa: Layer already exists
+276e30896535: Layer already exists
+7799e0b81f78: Layer already exists
+e726038699f2: Layer already exists
+019d34b1e16c: Layer already exists
+b8e0cb862793: Layer already exists
+4b4c002ee6ca: Layer already exists
+cdc9dae211b4: Layer already exists
+fe6a4fdbedc0: Layer already exists
+e4d0e810d54a: Layer already exists
+4e006334a6fd: Layer already exists
+6ab97ebc930b: Layer already exists
+7095af798ace: Layer already exists
+latest: digest: sha256:489c4a0b67bfa3e45606e924ebcf379fbf274fbb6dde3921f33fb26880d41add size: 3903

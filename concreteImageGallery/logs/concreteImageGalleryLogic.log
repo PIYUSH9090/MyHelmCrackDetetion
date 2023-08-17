@@ -1,0 +1,87 @@
+Please ensure you are logged in to docker / docker desktop
+Level is DEBUG.Press Enter to continue.
+Trying to login. If you are NOT logged in, there will be a prompt
+Authenticating with existing credentials...
+Login Succeeded
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+CURRENT_DATE:+Jan-06-23_10_43_am
+Building concrete-image-gallery-logic
+Sending build context to Docker daemon  10.24kB
+Step 1/9 : FROM node:10.19.0
+ ---> 01b816051d34
+Step 2/9 : WORKDIR /app
+ ---> Using cache
+ ---> 593f58ba1a34
+Step 3/9 : COPY package.json /app/package.json
+ ---> Using cache
+ ---> d050ff797436
+Step 4/9 : RUN npm install --silent
+ ---> Using cache
+ ---> aecf049ce476
+Step 5/9 : COPY . /app
+ ---> abb24b083246
+Step 6/9 : RUN pwd
+ ---> Running in 7380aca18146
+/app
+Removing intermediate container 7380aca18146
+ ---> 5d10d0875195
+Step 7/9 : RUN ls -lrt
+ ---> Running in 5327327db433
+total 60
+-rw-r--r--   1 root root 33842 Feb 18  2022 package-lock.json
+drwxr-xr-x 117 root root  4096 Feb 18  2022 node_modules
+drwxrwxr-x   2 root root  4096 Jan  1 05:11 views
+-rw-rw-r--   1 root root   410 Jan  1 05:11 package.json
+-rw-rw-r--   1 root root   551 Jan  1 05:11 dockerfile
+-rw-rw-r--   1 root root  1373 Jan  1 08:20 server.js
+-rw-rw-r--   1 root root  1311 Jan  2 15:51 buildImageGalleryImage.sh
+Removing intermediate container 5327327db433
+ ---> ed495428a479
+Step 8/9 : EXPOSE 5051
+ ---> Running in e89bef105818
+Removing intermediate container e89bef105818
+ ---> 097acf546b17
+Step 9/9 : CMD ["npm","start", "-g", "daemon off;"]
+ ---> Running in b4bf0ed28722
+Removing intermediate container b4bf0ed28722
+ ---> 6435d7d6cc29
+Successfully built 6435d7d6cc29
+Successfully tagged empower9090/concrete-image-gallery-logic:latest
+Pushing concrete-image-gallery-logic
+Using default tag: latest
+The push refers to repository [docker.io/empower9090/concrete-image-gallery-logic]
+6c8f4cc40ecb: Preparing
+fde5985686af: Preparing
+92000f01c2ae: Preparing
+e953c4897e00: Preparing
+2f942335d8fb: Preparing
+2144a19162ed: Preparing
+f1cac044aca7: Preparing
+45ac74adb5b4: Preparing
+d485cbbe6a5e: Preparing
+391c89959588: Preparing
+588545a7a2a3: Preparing
+8452468a5e50: Preparing
+55b19a5e648f: Preparing
+45ac74adb5b4: Waiting
+d485cbbe6a5e: Waiting
+391c89959588: Waiting
+588545a7a2a3: Waiting
+55b19a5e648f: Waiting
+2144a19162ed: Waiting
+f1cac044aca7: Waiting
+8452468a5e50: Waiting
+2f942335d8fb: Layer already exists
+92000f01c2ae: Layer already exists
+2144a19162ed: Layer already exists
+e953c4897e00: Layer already exists
+f1cac044aca7: Layer already exists
+fde5985686af: Layer already exists
+391c89959588: Layer already exists
+45ac74adb5b4: Layer already exists
+d485cbbe6a5e: Layer already exists
+588545a7a2a3: Layer already exists
+8452468a5e50: Layer already exists
+6c8f4cc40ecb: Pushed
+55b19a5e648f: Layer already exists
+latest: digest: sha256:ad1e40f71bc68e2e4dd1583b894c385328727ef81533f448aec3b85929af9b83 size: 3048

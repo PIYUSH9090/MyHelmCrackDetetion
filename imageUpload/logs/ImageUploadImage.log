@@ -1,0 +1,40 @@
+Please ensure you are logged in to docker / docker desktop
+Level is DEBUG.Press Enter to continue.
+Reset Docker to prevent connection error
+Trying to login. If you are NOT logged in, there will be a prompt
+Authenticating with existing credentials...
+Login Succeeded
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+CURRENT_DATE:+Apr-23-23_09_38_PM
+Building image-upload-logic docker image
+Sending build context to Docker daemon  91.65kB
+Step 1/9 : FROM node:15.14.0
+ ---> 3d3f41722daf
+Step 2/9 : WORKDIR /app
+ ---> Using cache
+ ---> 9514827f166a
+Step 3/9 : COPY package.json /app/package.json
+ ---> Using cache
+ ---> 09f793be0330
+Step 4/9 : RUN npm install --silent
+ ---> Using cache
+ ---> 931b56af6a92
+Step 5/9 : COPY . /app
+ ---> Using cache
+ ---> 0f1f7d2b846c
+Step 6/9 : RUN pwd
+ ---> Using cache
+ ---> 76909d1b3513
+Step 7/9 : RUN ls -lrt
+ ---> Using cache
+ ---> e279ba0101ab
+Step 8/9 : EXPOSE 80
+ ---> Using cache
+ ---> d7d0f594b045
+Step 9/9 : CMD ["npm","start", "-g", "daemon off;"]
+ ---> Using cache
+ ---> dc94d52752bf
+Successfully built dc94d52752bf
+Successfully tagged empower9090/image-upload-logic:latest
+Pushing image-upload-logic
+The push refers to repository [docker.io/empower9090/image-upload-logic]

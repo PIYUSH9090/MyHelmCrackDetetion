@@ -1,0 +1,18 @@
+# Default values for imageUploadChart.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+serviceName: image-upload-svc-lb
+deploymentName: image-upload-depl
+replicaCount: 1
+
+image:
+  repository: empower9090/image-upload-logic:latest
+  pullPolicy: Always
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: ""
+
+service:
+  type: LoadBalancer
+  port: 3000
+app: image-upload-pod
+

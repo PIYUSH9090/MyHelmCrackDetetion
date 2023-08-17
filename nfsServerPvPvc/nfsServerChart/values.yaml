@@ -1,0 +1,2 @@
+deploymentName: nfs-server-depl
+serviceName: nfs-server-svc-cip

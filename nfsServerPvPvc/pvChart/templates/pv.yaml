@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: concrete-images-pv-nfs
+spec:
+  capacity:
+    storage: {{ .Values.Storage }}
+  accessModes:
+    - ReadWriteMany
+  nfs:
+    server: {{ .Values.nfsCIP }}
+    path: "/"
