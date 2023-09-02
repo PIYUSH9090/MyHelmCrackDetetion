@@ -8,4 +8,4 @@ spec:
   storageClassName: ""
   resources:
     requests:
-      storage: {{ .Values.Storage }}
+      storage: 10Gi

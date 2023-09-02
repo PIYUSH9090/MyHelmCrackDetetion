@@ -1,17 +1,5 @@
 # Default values for imageUploadChart.
 # This is a YAML-formatted file.
 # Declare variables to be passed into your templates.
-serviceName: concrete-image-gallery-svc-lb
-deploymentName: concrete-image-gallery-depl
-replicaCount: 1
-
 image:
   repository: empower9090/concrete-image-gallery-logic:latest
-  pullPolicy: Always
-  # Overrides the image tag whose default is the chart appVersion.
-  tag: ""
-
-service:
-  type: LoadBalancer
-  port: 5051
-app: concrete-image-gallery-pod

@@ -3,10 +3,10 @@ abort()
 {
     echo >&2 '
 ***************
-*** ABORTED buildImageGalleryLogicDocker ***
+*** ABORTED buildConcreteGalleryLogicDocker ***
 ***************
 '
-    echo "An error occurred buildImageGalleryLogicDocker . Exiting..." >&2
+    echo "An error occurred buildConcreteGalleryLogicDocker . Exiting..." >&2
     exit 1
 }
 
@@ -40,7 +40,7 @@ CURRENT_DATE=`date +%b-%d-%y_%I_%M_%p`
 echo "CURRENT_DATE:"+$CURRENT_DATE
 
 # It will print the log folder wise
-echo "Building concrete-image-gallery-logic"
+echo "Building concrete-gallery-logic"
 docker build -f dockerfile -t $DOCKER_USER_ID/concrete-image-gallery-logic:latest .
 
 # Now image building is done 
@@ -54,5 +54,5 @@ trap : 0
 
 echo >&2 '
 ************
-*** DONE buildImageGalleryLogicDocker ***
+*** DONE buildConcreteGalleryLogicDocker ***
 ************'

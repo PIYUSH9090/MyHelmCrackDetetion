@@ -25,16 +25,16 @@ docker system prune -f
 DISK_NAME="concrete-gce-nfs-disk"
 
 # Check if the GKE cluster exists
-existing_cluster=$(gcloud container clusters list --project $PROJECT_ID --filter "name=$CLUSTER_NAME" --format "value(name)" --quiet 2>/dev/null)
+existing_cluster=$(gcloud container clusters list --filter "name=$CLUSTER_NAME" --format "value(name)" --quiet 2>/dev/null)
 
 # Check if the persistent disk exists
-existing_disk=$(gcloud compute disks list --project $PROJECT_ID --filter "name=$DISK_NAME" --format "value(name)" --quiet 2>/dev/null)
+existing_disk=$(gcloud compute disks list --filter "name=$DISK_NAME" --format "value(name)" --quiet 2>/dev/null)
 
 # Delete the GKE cluster and the persistent disk if they both exist
 if [ -n "$existing_cluster" ] && [ -n "$existing_disk" ]; then
   echo "Cluster '$CLUSTER_NAME' and persistent disk '$DISK_NAME' exist. Deleting them..."
-  gcloud container clusters delete $CLUSTER_NAME --project=$PROJECT_ID --zone=$ZONE --quiet
-  gcloud compute disks delete $DISK_NAME --project=$PROJECT_ID --zone=$ZONE --quiet
+  gcloud container clusters delete $CLUSTER_NAME  --zone=$ZONE --quiet
+  gcloud compute disks delete $DISK_NAME --zone=$ZONE --quiet
   echo "Deleted successfully."
 elif [ -z "$existing_cluster" ] && [ -z "$existing_disk" ]; then
   echo "Cluster '$CLUSTER_NAME' and persistent disk '$DISK_NAME' not found. Not exist."

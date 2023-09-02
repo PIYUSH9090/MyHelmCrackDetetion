@@ -4,7 +4,7 @@ metadata:
   name: concrete-images-pv-nfs
 spec:
   capacity:
-    storage: {{ .Values.Storage }}
+    storage: 10Gi
   accessModes:
     - ReadWriteMany
   nfs:
