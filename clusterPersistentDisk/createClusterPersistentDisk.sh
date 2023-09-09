@@ -14,7 +14,7 @@ abort()
 
 trap 'abort' 0
 
-set -e
+set -ex
 # make sure you refer gCloudDockerSetup.md
 
 
@@ -29,8 +29,8 @@ existing_disk=$(gcloud compute disks list --project $PROJECT_ID --filter "name=$
 # Create the GKE cluster and the persistent disk if they both do not exist
 if [ -z "$existing_cluster" ] && [ -z "$existing_disk" ]; then
   echo "Cluster '$CLUSTER_NAME' and persistent disk '$DISK_NAME' do not exist. Creating them..."
-  gcloud container clusters create $CLUSTER_NAME --zone=$ZONE --num-nodes=2 --machine-type=e2-micro
-  gcloud compute disks create "${DISK_NAME}" --zone=$ZONE --size=10GB
+  gcloud container clusters create $CLUSTER_NAME --zone=$ZONE --num-nodes=3
+  gcloud compute disks create "${DISK_NAME}" --zone=$ZONE --size=20GB
   echo "Created successfully."
 elif [ -n "$existing_cluster" ] && [ -n "$existing_disk" ]; then
   echo "Cluster '$CLUSTER_NAME' and persistent disk '$DISK_NAME' already exist. Already exist."

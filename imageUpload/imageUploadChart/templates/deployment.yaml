@@ -2,27 +2,27 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: image-upload-depl
-  labels:
 spec:
   selector:
     matchLabels:
-      app: {{ .Values.app }}
-  replicas: {{ .Values.replicaCount }}
+      app: image-upload-pod
+  replicas: 1
   template:
     metadata:
       labels:
-        app: {{ .Values.app }}
+        app: image-upload-pod
     spec:
       volumes:
         - name: concrete-images-pv-nfs
           persistentVolumeClaim:
             claimName: concrete-images-pvc-nfs
       containers:
-        - name: {{ .Values.app }}
-          image: "{{ .Values.image.repository }}"
+        - name: image-upload-pod
+          image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
           imagePullPolicy: Always
           volumeMounts:
             - mountPath: "/app/uploads/images"
               name: concrete-images-pv-nfs      
           ports:
-          - containerPort: {{ .Values.service.port }}
+          - containerPort: 3000
+

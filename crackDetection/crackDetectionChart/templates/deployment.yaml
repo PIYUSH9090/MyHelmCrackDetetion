@@ -18,8 +18,8 @@ spec:
             claimName: concrete-images-pvc-nfs
       containers:
         - name: crack-detection-pod
-          image: "{{ .Values.image.repository }}"
-          imagePullPolicy: Always
+          image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+          imagePullPolicy: IfNotPresent
           volumeMounts:
             - mountPath: "/app/uploads/images"
               name: concrete-images-pv-nfs
