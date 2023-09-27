@@ -1,0 +1,10 @@
+dependencies:
+  - name: imageUpload
+    version: 1.0.0
+    repository: charts/imageUpload
+  - name: crackDetection
+    version: 1.0.0
+    repository: charts/crackDetection
+  - name: concreteImageGallary
+    version: 1.0.0
+    repository: charts/concreteImageGallary
