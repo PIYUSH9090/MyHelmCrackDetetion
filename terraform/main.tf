@@ -31,6 +31,18 @@ resource "google_compute_disk" "concrete-gce-nfs-disk" {
   zone  = "us-central1-a" # Zone where the disk will be created
 }
 
+resource "null_resource" "configure_kubectl" {
+  # This triggers the provisioner after the GKE cluster is created.
+  triggers = {
+    cluster_id = google_container_cluster.crack-detection-cluster.id
+  }
+
+  # Use the local-exec provisioner to run the gcloud command.
+  provisioner "local-exec" {
+    command     = "gcloud container clusters get-credentials ${google_container_cluster.crack-detection-cluster.name} --zone ${google_container_cluster.crack-detection-cluster.location}"
+    interpreter = ["bash", "-c"]
+  }
+}
 
 output "cluster_name" {
   value = google_container_cluster.crack-detection-cluster.name
