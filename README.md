@@ -169,7 +169,7 @@ The purpose is NOT,
 
    **Step-6** Therefore, this component will process the images found in `app/uploads/images` and send the processed and original images to the `app/uploads/images/completed` folder. To see these images, we need to run the component shown below👇.
 
-### Concrete Image Gallary component
+### Concrete Image Gallery component
 
    **Step-1** Let us return to the application's `root location`.
 
