@@ -15,7 +15,7 @@ echo "Push the concreteGallery docker image"
 sh buildConcreteGalleryImage.sh
 
 echo "Coming to root dir"
-cd ..
+cd ../..
 echo "Create nfs-server helm chart"
 helm install nfs-server ./nfsServerChart
 
