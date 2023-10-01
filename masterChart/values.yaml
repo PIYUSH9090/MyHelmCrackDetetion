@@ -1,14 +1,14 @@
-image-upload-image:
-  repository: empower9090/image-upload-logic:latest
-  # tag: latest
+imageUploadImage:
+  repository: empower9090/image-upload-logic
+  tag: latest
 
-crack-detection-image:
-  repository: empower9090/crack-detection-logic:latest
-  # tag: latest
+crackDetectionImage:
+  repository: empower9090/crack-detection-logic
+  tag: latest
 
-concrete-gallery-image:
-  repository: empower9090/concrete-image-gallery-logic:latest
-  # tag: latest
+concreteGalleryImage:
+  repository: empower9090/concrete-image-gallery-logic
+  tag: latest
 
 
 

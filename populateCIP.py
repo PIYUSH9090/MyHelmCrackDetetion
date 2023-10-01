@@ -6,7 +6,7 @@ cluster_ip_command = "kubectl get svc nfs-server-svc-cip -ojsonpath='{.spec.clus
 cluster_ip = subprocess.check_output(cluster_ip_command, shell=True, text=True).strip()
 
 # Load the YAML data from the values.yaml file in the Helm chart directory
-values_yaml_path = "masterChart/charts/pvChart/values.yaml"
+values_yaml_path = "masterChart/charts/pv-chart/values.yaml"
 
 with open(values_yaml_path, 'r+') as file:
     data = yaml.safe_load(file)
