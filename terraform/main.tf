@@ -1,5 +1,5 @@
 provider "google" {
-  credentials = file("./concrete-detection-1.json") # Replace with your Google Cloud credentials file
+  credentials = file("./helm-key.json") # Replace with your Google Cloud credentials file
   project     = "concrete-detection-2"                      # Replace with your GCP project ID
   region      = "us-central1"                          # Replace with your desired region
 }

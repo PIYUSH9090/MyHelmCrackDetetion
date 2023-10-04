@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "concrete-detection-2",
+  "private_key_id": "ff9bd10e42d503f132c3f4ed00a2eaaa4b2bdb25",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCxWcxgHPD1MgcL\ny8hI/1hCIeMaZD1PK3vXB5J+I9m4LHiBIVQVb1wmf/vshlapvRRqDCcIntSbHYmW\n+plemvAoiUpTV2cNACk9m2GMzOJtySMcTSjD+CvwfwkBR+Sd0LTVf2FIDd3MKiPS\nQzZaVbTDLXiNxm6nDJ3tguc1Pn8Fp2de7BfWEbG5nXq/0If54K36tHrhh3r8ah2l\nsgjvDkFwRc4fDceFxH21fWXR4uMQSmtpF7IaDWQNMCda+OK6InMx14Kg8f9hAhS4\nu0c1GIyVCY8aXvl3qRg5KuEv4QLTzM44cdFdLyxxkLDFu4bH+9KeU1x4mURm3tdS\nLnRa0BOvAgMBAAECggEAEQ0eLjt6G0j1DnhISGRseudBK39puZvnqzPqLMCLpT55\nU4j9yZXMWVNCyGneGTG5rbx/YD/NFyDO4rozVro0zuDsSXkEymYykN7IkT39oyqM\neqMcgULyDoxYNExSOa4gRMqbcs8KfR+sFAIsTqEg4QcVKSRj7SG0aWqFikP4+HUH\n1zJfM+3qQx4Q0SgreZH0bQl83D1oCzNCVM/1AYgtvM9SINfkAFZTXGm6Bs3MeMma\n5SG7hRUwgZm+ptmcHw37WF77zbSBKdFDswJBrK2BcTiQccsaNP0ChYr5QChwK7nc\nNpZ6hUBQ0NEcDyLehzcgdK5ldOlTZsZns8Ih12+zOQKBgQDjVpb/mPBS3Vi48EXw\nQwvFrIYF+7eGT9L3NIGU6LYkd2botGHEUkf+7/wq/FeEIBlP2s9nDNx0xkLLq3Yq\nz26dOUl+Fao0w8zLxsSVs9eN5FAOkTQxulJatw/zvaP/zvmnfb3y15g+SZk+qGSP\nCYUmnIlTv0vW2Bw06aRc5822fQKBgQDHtdkUkerMeYcv8gkVgrAZJCJvTVKlYiWS\nbgIvTVryO0FXadvMQx1v1LJAIorfQoCCMaokA9vA40vEugXT4gD5GadSe2w9lF/X\ns9gxuyRjN1360B9x41FQ4sfkLXeLR7KxDRGtDB36A6XUBOzHT7lwFnmf7jWlyIq1\n0nbuZDLOmwKBgHUvT0qVlVvBiVhbUlHU3Z6ZncQ7ypBLWV3gDOOrSShm+/777GF8\nYGxDXGL0DFCpEyMckUh3UrRG9mtyCMlsf4I/42hA1qm4PDrWTMM2HuifRb0ckCEK\nACWOs4Ravsy/7eSuZlllVK7W1U19E8i/iYkrq4Yl13v5jiCgRv805c8pAoGBALdv\nTGkcbfJKXeWoBrf/RgiRrB9XgmXt9Fy/NrqD7tk3nBjSXtULgGpLjz5he/T9fFQZ\nkhFqidpt7BZSVy/7ErG64nlcbFtTgYT658UmA5IuNOA/ceKFzRbidoAbUwZXYMZH\nHsk3rAEMgLBxpZqcm9NckXJYtmYEAYRoQF1PI2upAoGAD9acfIoPZKrNd4zRieuT\nYkfX3SJ1+E0/HMwhoGjBFuDzBaQBy+WTIOpU9EtwlzLc24FPQmKVxn0eHQnyoy/9\nkQql5QV/yLyEGWJvBTGEptzGJOmGWArN2RM8iXURDZyy4WT81J1tVemFzU+UNDDA\nr1wRXPbVQCQaDspuioTv4BE=\n-----END PRIVATE KEY-----\n",
+  "client_email": "helm-sa@concrete-detection-2.iam.gserviceaccount.com",
+  "client_id": "102424760424125572773",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/helm-sa%40concrete-detection-2.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}

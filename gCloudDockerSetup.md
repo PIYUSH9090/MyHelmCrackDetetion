@@ -88,6 +88,39 @@ We have create a new project then there is by default Compute Engine default ser
 
 After then create the json key then add it in the main.tf and also change the project name as per your project name.
 
+<!-- 
+```
+gcloud iam service-accounts create helm-sa-1 --display-name "Helm Service Account"
+
+gcloud projects add-iam-policy-binding concrete-detection-2 \
+    --member "serviceAccount:helm-sa@concrete-detection-2-iam.gserviceaccount.com" \
+    --role "roles/compute.admin"
+
+gcloud projects add-iam-policy-binding concrete-detection-2 \
+    --member "serviceAccount:helm-sa@concrete-detection-2-iam.gserviceaccount.com" \
+    --role "roles/kubernetes.admin"
+
+gcloud projects add-iam-policy-binding concrete-detection-2 \
+    --member "serviceAccount:helm-sa@concrete-detection-2-iam.gserviceaccount.com" \
+    --role "roles/kubernetes.serviceAgent"
+
+gcloud projects add-iam-policy-binding concrete-detection-2 \
+    --member "serviceAccount:helm-sa@concrete-detection-2-iam.gserviceaccount.com" \
+    --role "roles/compute.serviceAgent"
+
+gcloud projects add-iam-policy-binding concrete-detection-2 \
+    --member "serviceAccount:helm-sa@concrete-detection-2-iam.gserviceaccount.com" \
+    --role "roles/container.serviceAgent"
+```
+
+
+```
+gcloud iam service-accounts keys create ./terraform/helm-key.json \
+  --iam-account helm-sa@concrete-detection-2.iam.gserviceaccount.com
+``` -->
+
+
+
 that's it you are good to go with service account.
 
 11. Let us follow the [README.md](README.md#project-overview).
