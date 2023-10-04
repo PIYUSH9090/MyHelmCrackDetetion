@@ -13,4 +13,4 @@ echo "cluster name of k8s engine"
 export set CLUSTER_NAME=crack-detection-cluster
 
 echo "Project name of gCloud"
-export set PROJECT_ID=concrete-detection
+export set PROJECT_ID=concrete-detection-2

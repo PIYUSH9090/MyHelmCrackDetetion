@@ -1,6 +1,6 @@
 provider "google" {
-  credentials = file("./concrete-detection.json") # Replace with your Google Cloud credentials file
-  project     = "concrete-detection"                      # Replace with your GCP project ID
+  credentials = file("./concrete-detection-1.json") # Replace with your Google Cloud credentials file
+  project     = "concrete-detection-2"                      # Replace with your GCP project ID
   region      = "us-central1"                          # Replace with your desired region
 }
 

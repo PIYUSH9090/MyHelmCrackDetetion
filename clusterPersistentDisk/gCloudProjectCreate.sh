@@ -15,7 +15,7 @@ trap 'abort' 0
 set -ex
 
 # Check if the project exists
-if gcloud projects describe $PROJECT_ID &> /dev/null; then
+if gcloud projects describe $PROJECT_ID; then
     # If the project exists, print a message
     echo "Project $PROJECT_ID already exists"
 else
