@@ -18,7 +18,7 @@ spec:
             claimName: concrete-images-pvc-nfs
       containers:
         - name: image-upload-pod
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          image: "{{ .Values.global.imageUploadImage }}"
           imagePullPolicy: Always
           volumeMounts:
             - mountPath: "/app/uploads/images"
