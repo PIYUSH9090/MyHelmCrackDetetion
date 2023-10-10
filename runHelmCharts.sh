@@ -1,4 +1,4 @@
-set -ex
+set -e
 
 cd buildConcreteDetection
 
@@ -28,8 +28,6 @@ echo "Running the 4 child charts in master-chart"
 helm install master-chart ./masterChart
 
 
-sleep 10
-
 echo "ImageUpload service."
 ImageUploadIp=""
 ImageUploadPort=""
@@ -42,7 +40,8 @@ done
 # Now we will get our image upload IP & PORT.
 echo "launch "$ImageUploadIp":"$ImageUploadPort
 
-
+echo "*"
+echo "*"
 
 echo "crackdetection Service."
 crackdetectionIp=""
@@ -55,7 +54,8 @@ done
 
 echo "launch "$crackdetectionIp":"$crackdetectionPort
 
-
+echo "*"
+echo "*"
 
 echo "concreteImageGallery service."
 concreteImageGalleryIp=""

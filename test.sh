@@ -10,6 +10,7 @@
 #   sleep 3
 # done
 
+set -e
 
 
 echo "ImageUpload service."
@@ -24,6 +25,8 @@ done
 # Now we will get our image upload IP & PORT.
 echo "launch "$ImageUploadIp":"$ImageUploadPort
 
+echo "*"
+echo "*"
 
 
 echo "crackdetection Service."
@@ -37,7 +40,8 @@ done
 
 echo "launch "$crackdetectionIp":"$crackdetectionPort
 
-
+echo "*"
+echo "*"
 
 echo "concreteImageGallery service."
 concreteImageGalleryIp=""
