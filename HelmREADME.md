@@ -6,39 +6,18 @@ cd terraform
 terraform apply -auto-approve
 ```
 
-(2) Building docker images
+(2) Running all helm charts
+
+-> Go to /root directory and then run the runHelmCharts.sh
 
 ```
-cd ../buildConcreteDetection
-
-# Build all apps
-cd imageUpload
-sh buildImageUploadImage.sh
-
-cd ../crackDetection
-sh buildCrackDetectionImage.sh
-
-cd ../concreteImageGallery
-
-echo "Push the concreteGallery docker image"
-sh buildConcreteGalleryImage.sh
+sh runHelmCharts.sh
 ```
 
-(2) Creating NFS-server
+-> That's it, we'll get all 3 apps up and running there IP as well.
 
--> Go to `/nfsServerChart` directory,
 
-```
-helm install nfs-server ./nfsServerChart
-```
-
--> Now run python file to update `nfs-server CIP` in the pv-pvc helm chart's values.yaml file,
-
-```
-python3 populateCIP.py
-```
-
-(3) Creating masterChart
+<!-- (3) Creating masterChart
 
 -> Installing 4 child chart inside this masterChart 
    
@@ -56,4 +35,4 @@ kubectl get service/image-upload-svc-lb --watch
 
 kubectl get service/crack-detection-svc-lb --watch
 
-kubectl get service/concrete-image-gallery-svc-lb --watch
+kubectl get service/concrete-image-gallery-svc-lb --watch -->
