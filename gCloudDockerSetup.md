@@ -92,13 +92,6 @@ After then create the json key then add it in the main.tf and also change the pr
 ```
 gcloud iam service-accounts create helm-sa-1 --display-name "Helm Service Account"
 
-gcloud projects add-iam-policy-binding concrete-detection-2 \
-    --member "serviceAccount:helm-sa@concrete-detection-2-iam.gserviceaccount.com" \
-    --role "roles/compute.admin"
-
-gcloud projects add-iam-policy-binding concrete-detection-2 \
-    --member "serviceAccount:helm-sa@concrete-detection-2-iam.gserviceaccount.com" \
-    --role "roles/kubernetes.admin"
 
 gcloud projects add-iam-policy-binding concrete-detection-2 \
     --member "serviceAccount:helm-sa@concrete-detection-2-iam.gserviceaccount.com" \
