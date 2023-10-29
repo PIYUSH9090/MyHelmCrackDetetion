@@ -1,56 +1,52 @@
-# until (kubectl get svc image-upload-svc-lb -o jsonpath='{.status.loadBalancer.ingress[0].ip}'; do
-#   sleep 5
-# done
-
-# until (kubectl get svc crack-detection-svc-lb -o jsonpath='{.status.loadBalancer.ingress[0].ip}'; do
-#   sleep 3
-# done
-
-# until (kubectl get svc concrete-image-gallery-svc-lb -o jsonpath='{.status.loadBalancer.ingress[0].ip}'; do
-#   sleep 3
-# done
-
-set -e
+provider "google" {
+  credentials = file("./helm-key.json") # Replace with your Google Cloud credentials file
+  project     = "concrete-detection-2"                      # Replace with your GCP project ID
+  region      = "us-central1"                          # Replace with your desired region
+}
 
 
-echo "ImageUpload service."
-ImageUploadIp=""
-ImageUploadPort=""
-while [ -z $ImageUploadIp ]; do
-    sleep 5
-    ImageUploadIp=`kubectl get service image-upload-svc-lb --output=jsonpath='{.status.loadBalancer.ingress[0].ip}'`
-    ImageUploadPort=`kubectl get service image-upload-svc-lb --output=jsonpath='{.spec.ports[0].port}'`
-done
 
-# Now we will get our image upload IP & PORT.
-echo "launch "$ImageUploadIp":"$ImageUploadPort
+resource "google_container_cluster" "crack-detection-cluster" {
+  name     = "crack-detection-cluster"
+  location = "us-central1-a"  # Replace with your desired zone
+  initial_node_count = 2
 
-echo "*"
-echo "*"
+  # Use the default VPC and subnet settings
+  network            = "default"
+  subnetwork         = "default"
 
+  # Enable the GKE Autopilot mode
+  release_channel {
+    channel = "REGULAR"
+  }
+}
 
-echo "crackdetection Service."
-crackdetectionIp=""
-crackdetectionPort=""
-while [ -z $crackdetectionIp ]; do
-    sleep 3
-    crackdetectionIp=`kubectl get service crack-detection-svc-lb --output=jsonpath='{.status.loadBalancer.ingress[0].ip}'`
-    crackdetectionPort=`kubectl get service crack-detection-svc-lb --output=jsonpath='{.spec.ports[0].port}'`
-done
+data "google_container_cluster" "crack-detection-cluster" {
+  name     = google_container_cluster.crack-detection-cluster.name
+  location = google_container_cluster.crack-detection-cluster.location
+}
 
-echo "launch "$crackdetectionIp":"$crackdetectionPort
+resource "google_compute_disk" "concrete-gce-nfs-disk" {
+  name  = "concrete-gce-nfs-disk"
+  size  = 20 # Size of the disk in gigabytes
+  type  = "pd-standard" # You can change the disk type as needed
+  zone  = "us-central1-a" # Zone where the disk will be created
+}
 
-echo "*"
-echo "*"
+resource "null_resource" "configure_kubectl" {
+  # This triggers the provisioner after the GKE cluster is created.
+  triggers = {
+    cluster_id = google_container_cluster.crack-detection-cluster.id
+  }
 
-echo "concreteImageGallery service."
-concreteImageGalleryIp=""
-concreteImageGalleryPort=""
-while [ -z $concreteImageGalleryIp ]; do
-    sleep 3
-    concreteImageGalleryIp=`kubectl get service concrete-image-gallery-svc-lb --output=jsonpath='{.status.loadBalancer.ingress[0].ip}'`
-    concreteImageGalleryPort=`kubectl get service concrete-image-gallery-svc-lb --output=jsonpath='{.spec.ports[0].port}'`
-done
+  # Use the local-exec provisioner to run the gcloud command.
+  provisioner "local-exec" {
+    command     = "gcloud container clusters get-credentials ${google_container_cluster.crack-detection-cluster.name} --zone ${google_container_cluster.crack-detection-cluster.location}"
+    interpreter = ["bash", "-c"]
+  }
+}
 
-# Now we will get our image upload IP & PORT.
-echo "launch "$concreteImageGalleryIp":"$concreteImageGalleryPort
+output "cluster_name" {
+  value = google_container_cluster.crack-detection-cluster.name
+}
+

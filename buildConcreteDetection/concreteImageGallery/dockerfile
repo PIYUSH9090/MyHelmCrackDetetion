@@ -1,5 +1,5 @@
 # downloads image from docker file
-FROM node:10.19.0
+FROM node
 
 # set working directory in docker image
 WORKDIR /app
@@ -13,6 +13,9 @@ RUN npm install --silent
 # here it copies the folder
 COPY . /app
 
+# Install process manager 2 for production ready app
+RUN npm install pm2 -g
+
 # it will show us present working dir
 RUN pwd
 
@@ -23,4 +26,4 @@ RUN ls -lrt
 EXPOSE 5051
 
 # run the node app
-CMD ["npm","start", "-g", "daemon off;"]
+CMD ["pm2-runtime", "server.js"]

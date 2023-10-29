@@ -1,5 +1,5 @@
 # downloads image from docker file
-FROM node:15.14.0
+FROM node
 
 # set working directory in docker image
 WORKDIR /app
@@ -13,14 +13,17 @@ RUN npm install --silent
 # here it copies the folder
 COPY . /app
 
+# Install process manager 2 for production ready app
+RUN npm install pm2 -g
+
 # it will show us present working dir
 RUN pwd
 
 # it will show us all the read-write permission and access
 RUN ls -lrt	
 
-# port of expose is 80
-EXPOSE 80
+# port of expose is 3000
+EXPOSE 3000
 
 # run the node app
-CMD ["npm","start", "-g", "daemon off;"]
+CMD ["pm2-runtime", "server.js"]
