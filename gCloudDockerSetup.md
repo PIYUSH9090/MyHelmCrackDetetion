@@ -80,11 +80,9 @@ gcloud init
 
 We have create a new project then there is by default Compute Engine default service account available after then we have to create a new service account with 5 roles which is mentioned below.
 
-1) Compute Admin
-2) Kuberenetes Engine Admin
-3) Compute Engine Service Agent
-4) Kubernetes Engine Service Agent
-5) Container Registry Service Agent
+1) Compute Engine Service Agent
+2) Kubernetes Engine Service Agent
+3) Container Registry Service Agent
 
 After then create the json key then add it in the main.tf and also change the project name as per your project name.
 
