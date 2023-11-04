@@ -4,7 +4,7 @@
 
 ### Solution
 
-- *You just have to change the tag of `docker image` everywhere.*
+- *You just have to change the tag of `docker image` everywhere, because it's using old created image.*
 
 ## 2. If you get error like `CrashLoopBack off`
 
