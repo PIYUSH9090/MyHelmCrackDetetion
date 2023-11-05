@@ -16,6 +16,7 @@ COPY . /app
 # Install process manager 2 for production ready app
 RUN npm install pm2 -g
 
+
 # it will show us present working dir
 RUN pwd
 

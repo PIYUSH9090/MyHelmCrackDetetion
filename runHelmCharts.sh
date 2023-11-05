@@ -53,4 +53,4 @@ while [ -z $concreteImageGalleryIp ]; do
 done
 
 # Now we will get our image upload IP & PORT.
-echo "launch https://"$concreteImageGalleryIp":"$concreteImageGalleryPortlocalhost:5051
+echo "launch https://"$concreteImageGalleryIp":"$concreteImageGalleryPort
