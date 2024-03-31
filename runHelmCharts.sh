@@ -43,19 +43,19 @@ echo "launch "$ImageUploadIp":"$ImageUploadPort
 echo "*"
 echo "*"
 
-echo "crackdetection Service."
-crackdetectionIp=""
-crackdetectionPort=""
-while [ -z $crackdetectionIp ]; do
-    sleep 3
-    crackdetectionIp=`kubectl get service crack-detection-svc-lb --output=jsonpath='{.status.loadBalancer.ingress[0].ip}'`
-    crackdetectionPort=`kubectl get service crack-detection-svc-lb --output=jsonpath='{.spec.ports[0].port}'`
-done
+# echo "crackdetection Service."
+# crackdetectionIp=""
+# crackdetectionPort=""
+# while [ -z $crackdetectionIp ]; do
+#     sleep 3
+#     crackdetectionIp=`kubectl get service crack-detection-svc-lb --output=jsonpath='{.status.loadBalancer.ingress[0].ip}'`
+#     crackdetectionPort=`kubectl get service crack-detection-svc-lb --output=jsonpath='{.spec.ports[0].port}'`
+# done
 
-echo "launch "$crackdetectionIp":"$crackdetectionPort
+# echo "launch "$crackdetectionIp":"$crackdetectionPort
 
-echo "*"
-echo "*"
+# echo "*"
+# echo "*"
 
 echo "concreteImageGallery service."
 concreteImageGalleryIp=""
