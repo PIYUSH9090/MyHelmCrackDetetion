@@ -1,24 +1,27 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: image-upload-depl
+  name: image-upload
+  labels:
+    version: v1
 spec:
   selector:
     matchLabels:
-      app: image-upload-pod
+      app: image-upload
   replicas: 1
   template:
     metadata:
       labels:
-        app: image-upload-pod
+        app: image-upload
+        version: v1
     spec:
       volumes:
         - name: concrete-images-pv-nfs
           persistentVolumeClaim:
             claimName: concrete-images-pvc-nfs
       containers:
-        - name: image-upload-pod
-          image: "{{ .Values.global.imageUploadImage }}"
+        - name: image-upload
+          image: empower9090/image-upload-logic:latest
           imagePullPolicy: Always
           volumeMounts:
             - mountPath: "/app/uploads/images"
@@ -26,3 +29,34 @@ spec:
           ports:
           - containerPort: 3000
 
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: image-upload-v2
+  labels:
+    version: v2
+spec:
+  selector:
+    matchLabels:
+      app: image-upload
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: image-upload
+        version: v2
+    spec:
+      volumes:
+        - name: concrete-images-pv-nfs
+          persistentVolumeClaim:
+            claimName: concrete-images-pvc-nfs
+      containers:
+        - name: image-upload
+          image: empower9090/image-upload-logic-v2:latest
+          imagePullPolicy: Always
+          volumeMounts:
+            - mountPath: "/app/uploads/images"
+              name: concrete-images-pv-nfs
+          ports:
+          - containerPort: 3000
