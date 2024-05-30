@@ -1,0 +1,19 @@
+apiVersion: networking.istio.io/v1alpha3
+kind: VirtualService
+metadata:
+  name: crack-detection-vs
+spec:
+  hosts:
+    - "*"
+  gateways:
+    - gateway
+  http:
+  - match:
+    - uri:
+        prefix: "/"
+    rewrite:
+      uri: "/"
+    route:
+    - destination:
+        host: crack-detection
+        subset: v1
