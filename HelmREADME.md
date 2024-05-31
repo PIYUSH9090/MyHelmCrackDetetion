@@ -33,6 +33,4 @@ helm upgrade --install master-chart ./masterChart
 
 kubectl get service/image-upload-svc-lb --watch
 
-kubectl get service/crack-detection-svc-lb --watch
-
 kubectl get service/concrete-image-gallery-svc-lb --watch -->
