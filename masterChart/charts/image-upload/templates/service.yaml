@@ -1,12 +1,13 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: image-upload-svc-lb
+  name: image-upload-svc-lb # svc name
+  labels: 
+    app: image-upload-pod # container name
 spec:
   selector:
     app: image-upload-pod
   ports:
-  - protocol: "TCP"
+  - name: http
     port: 3000
     targetPort: 3000
-  type: LoadBalancer

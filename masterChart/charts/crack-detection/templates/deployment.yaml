@@ -1,11 +1,11 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: crack-detection-depl
+  name: crack-detection-depl # depl name
 spec:
   selector:
     matchLabels:
-      app: crack-detection-pod
+      app: crack-detection-pod # container name
   replicas: 1
   template:
     metadata:
@@ -13,9 +13,9 @@ spec:
         app: crack-detection-pod
     spec:
       volumes:
-        - name: concrete-images-pv-nfs
+        - name: concrete-images-pv-nfs # pv
           persistentVolumeClaim:
-            claimName: concrete-images-pvc-nfs
+            claimName: concrete-images-pvc-nfs # pvc
       containers:
         - name: crack-detection-pod
           image: "{{ .Values.global.crackDetectionImage }}"

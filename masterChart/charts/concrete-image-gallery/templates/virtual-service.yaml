@@ -1,0 +1,24 @@
+apiVersion: networking.istio.io/v1alpha3
+kind: VirtualService
+metadata:
+  name: concrete-image-gallery-vs # vs name
+spec:
+  hosts:
+    - "*"
+  gateways:
+    - concrete-detection-gateway # gateway name
+  http:
+  - match:
+    - uri:
+        prefix: "/gallery"
+    rewrite:
+      uri: "/"
+    route:
+    - destination:
+        host: concrete-image-gallery-svc-lb # Host is svc name 
+        subset: v1
+      weight: 80
+    - destination:
+        host: concrete-image-gallery-svc-lb
+        subset: v2
+      weight: 20

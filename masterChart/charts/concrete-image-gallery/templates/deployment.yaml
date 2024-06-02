@@ -1,7 +1,41 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: concrete-image-gallery-depl
+  name: concrete-image-gallery-depl # Depl name
+  labels:
+    version: v1
+spec:
+  selector:
+    matchLabels:
+      app: concrete-image-gallery-pod # container name
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: concrete-image-gallery-pod
+        version: v1
+    spec:
+      volumes:
+        - name: concrete-images-pv-nfs # pv name
+          persistentVolumeClaim:
+            claimName: concrete-images-pvc-nfs # pvc name
+      containers:
+        - name: concrete-image-gallery-pod
+          image: empower9090/concrete-image-gallery-logic:latest
+          imagePullPolicy: Always
+          volumeMounts:
+            - mountPath: "/app/uploads/images"
+              name: concrete-images-pv-nfs
+          ports:
+          - containerPort: 5051
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: concrete-image-gallery-v2-depl # depl-2 name
+  labels:
+    version: v2
 spec:
   selector:
     matchLabels:
@@ -11,6 +45,7 @@ spec:
     metadata:
       labels:
         app: concrete-image-gallery-pod
+        version: v2
     spec:
       volumes:
         - name: concrete-images-pv-nfs
@@ -18,7 +53,7 @@ spec:
             claimName: concrete-images-pvc-nfs
       containers:
         - name: concrete-image-gallery-pod
-          image: "{{ .Values.global.concreteGalleryImage }}"
+          image: empower9090/concrete-image-gallery-logic-v2:latest
           imagePullPolicy: Always
           volumeMounts:
             - mountPath: "/app/uploads/images"
