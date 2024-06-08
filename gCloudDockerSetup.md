@@ -88,6 +88,10 @@ After then create the json key then add it in the main.tf and also change the pr
 
 <!-- 
 ```
+
+These ones do not work.
+#TODO: fix it.
+
 gcloud iam service-accounts create helm-sa-1 --display-name "Helm Service Account"
 
 

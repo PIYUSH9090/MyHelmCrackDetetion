@@ -1,4 +1,7 @@
 #!/bin/sh
+# INFO: if it fails reinitialize gcloud init.
+# INFO: change the name of project in environment variables.sh and source it again. 
+# Then run this.
 abort()
 {
     echo >&2 '

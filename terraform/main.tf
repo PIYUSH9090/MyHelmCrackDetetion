@@ -1,6 +1,6 @@
 provider "google" {
   credentials = file("./concrete-detection-5.json") # Replace with your Google Cloud credentials file
-  project     = "concrete-detection-5"                      # Replace with your GCP project ID
+  project     = "concrete-detection-6"                      # Replace with your GCP project ID
   region      = "us-central1"                          # Replace with your desired region
 }
 
@@ -34,6 +34,8 @@ resource "google_compute_disk" "concrete-gce-nfs-disk" {
 
 resource "null_resource" "configure_kubectl" {
   # This triggers the provisioner after the GKE cluster is created.
+  # gcloud config set project concrete-detection-6 <-- run this 
+  # TODO: fix this.
   triggers = {
     cluster_id = google_container_cluster.crack-detection-cluster.id
   }
@@ -48,3 +50,5 @@ resource "null_resource" "configure_kubectl" {
 output "cluster_name" {
   value = google_container_cluster.crack-detection-cluster.name
 }
+
+# TODO: gcloud config set project concrete-detection-6 <-- if it fails seeting the kubectl.
