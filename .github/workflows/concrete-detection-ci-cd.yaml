@@ -45,7 +45,6 @@ jobs:
 
     - name: Deploy NFS Server using Helm
       run: |
-        cd buildConcreteDetection
         helm install nfs-server ./nfsServerChart
 
     - name: Run Python Script to Populate Cluster-IP
