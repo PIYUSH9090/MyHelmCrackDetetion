@@ -17,7 +17,7 @@ resource "google_container_cluster" "crack-detection-cluster" {
   name     = "crack-detection-cluster"
   location = "us-central1-a"  # Replace with your desired zone
   initial_node_count = 2
-  deletion_protection = false
+  # deletion_protection = false
 
   # Use the default VPC and subnet settings
   network            = "default"
