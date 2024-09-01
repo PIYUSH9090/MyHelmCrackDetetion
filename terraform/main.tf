@@ -1,17 +1,6 @@
-variable "project_id" {
-  description = "concrete-detection-5"
-  type        = string
-}
-
-variable "region" {
-  description = "The GCP region to deploy resources"
-  type        = string
-  default     = "us-central1"
-}
-
 provider "google" {
-  project = var.project_id
-  region  = var.region
+  project = "concrete-detection-5"
+  region  = "us-central1"
 }
 
 resource "google_container_cluster" "crack-detection-cluster" {
