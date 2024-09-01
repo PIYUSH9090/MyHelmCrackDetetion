@@ -1,7 +1,16 @@
+# main.tf
+terraform {
+  required_providers {
+    google = {
+      source  = "hashicorp/google"
+      version = "~> 4.0"
+    }
+  }
+}
+
 provider "google" {
-  credentials = file("./concrete-detection-5.json") # Replace with your Google Cloud credentials file
-  project     = "concrete-detection-5"                      # Replace with your GCP project ID
-  region      = "us-central1"                          # Replace with your desired region
+  project = var.project_id
+  region  = var.region
 }
 
 resource "google_container_cluster" "crack-detection-cluster" {
