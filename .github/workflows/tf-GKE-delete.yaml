@@ -1,0 +1,44 @@
+name: Terraform GKE Cluster Deletion
+
+# Triggered manually from the GitHub Actions tab
+on:
+  workflow_dispatch:
+
+
+env:
+  TF_WORKING_DIR: ./terraform  # Adjust this to your Terraform files location
+
+jobs:
+  terraform:
+    name: Terraform
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@v2
+
+    - name: Authenticate to Google Cloud
+      uses: google-github-actions/auth@v1
+      with:
+        credentials_json: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+
+    - name: Setup Google Cloud SDK
+      uses: google-github-actions/setup-gcloud@v1
+      with:
+        project_id: ${{ secrets.GCP_PROJECT_ID }}
+        service_account_key: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+        export_default_credentials: true
+
+    - name: Terraform Init
+      run: terraform init
+      working-directory: ${{ env.TF_WORKING_DIR }}
+
+    - name: Terraform Destroy
+      run: terraform destroy -auto-approve
+      env:
+        GOOGLE_CLOUD_KEYFILE_JSON: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }} # For GCP
+        TF_VAR_project: ${{ secrets.GCP_PROJECT_ID }}
+        TF_VAR_region: us-central1     
