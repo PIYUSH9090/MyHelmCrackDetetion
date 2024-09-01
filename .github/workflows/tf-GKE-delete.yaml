@@ -36,11 +36,11 @@ jobs:
       run: terraform init
       working-directory: ${{ env.TF_WORKING_DIR }}
 
-    # - name: Plan Terraform Destroy
-    #   run: terraform plan -destroy -out=tfplan
-    #   working-directory: ${{ env.TF_WORKING_DIR }}
-    #   env:
-    #     GOOGLE_CLOUD_KEYFILE_JSON: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+    - name: Plan Terraform Destroy
+      run: terraform plan -destroy -out=tfplan
+      working-directory: ${{ env.TF_WORKING_DIR }}
+      env:
+        GOOGLE_CLOUD_KEYFILE_JSON: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
 
     - name: Terraform Destroy
       # if: success()

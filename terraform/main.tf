@@ -1,11 +1,13 @@
-#terraform {
-#  backend "gcs" {
-#    bucket  = "concrete-detection-bucket"      # Replace with your GCS bucket name
-#    prefix  = "terraform/state"         # This is the folder structure inside the bucket where the state file will be stored
-#    project = var.project_id         # Replace with your GCP project ID
-#    location = "US"         # Replace with the location of your bucket
-#  }
-#}
+variable "project_id" {
+  description = "concrete-detection-5"
+  type        = string
+}
+
+variable "region" {
+  description = "The GCP region to deploy resources"
+  type        = string
+  default     = "us-central1"
+}
 
 provider "google" {
   project = var.project_id
