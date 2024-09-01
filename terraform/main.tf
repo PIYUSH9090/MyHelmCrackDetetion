@@ -10,7 +10,7 @@ terraform {
     bucket  = "concrete-detection-bucket"      # Replace with your GCS bucket name
     prefix  = "terraform/state"         # This is the folder structure inside the bucket where the state file will be stored
     project = var.project_id         # Replace with your GCP project ID
-    location = "us-central1"         # Replace with the location of your bucket
+    location = "US"         # Replace with the location of your bucket
   }
 }
 
