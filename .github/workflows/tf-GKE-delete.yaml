@@ -42,8 +42,8 @@ jobs:
     #   env:
     #     GOOGLE_CLOUD_KEYFILE_JSON: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
 
-    - name: Apply Terraform Destroy
-      if: success()
+    - name: Terraform Destroy
+      # if: success()
       run: terraform destroy -auto-approve
       working-directory: ${{ env.TF_WORKING_DIR }}
       env:

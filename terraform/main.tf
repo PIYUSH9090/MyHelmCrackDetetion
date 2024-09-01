@@ -1,18 +1,11 @@
-terraform {
-  required_providers {
-    google = {
-      source  = "hashicorp/google"
-      version = "~> 4.0"
-    }
-  }
-
-  backend "gcs" {
-    bucket  = "concrete-detection-bucket"      # Replace with your GCS bucket name
-    prefix  = "terraform/state"         # This is the folder structure inside the bucket where the state file will be stored
-    project = var.project_id         # Replace with your GCP project ID
-    location = "US"         # Replace with the location of your bucket
-  }
-}
+#terraform {
+#  backend "gcs" {
+#    bucket  = "concrete-detection-bucket"      # Replace with your GCS bucket name
+#    prefix  = "terraform/state"         # This is the folder structure inside the bucket where the state file will be stored
+#    project = var.project_id         # Replace with your GCP project ID
+#    location = "US"         # Replace with the location of your bucket
+#  }
+#}
 
 provider "google" {
   project = var.project_id
