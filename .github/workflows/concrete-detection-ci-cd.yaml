@@ -13,6 +13,23 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v3
 
+    - name: Set up Google Cloud SDK
+      uses: google-github-actions/setup-gcloud@v1
+      with:
+        version: 'latest'
+
+    - name: Authenticate to Google Cloud
+      uses: google-github-actions/auth@v1
+      with:
+        credentials_json: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+
+    # Step 2: Configure kubectl to connect to the GKE cluster
+    - name: Configure kubectl
+      run: |
+        gcloud container clusters get-credentials ${{ secrets.GKE_CLUSTER_NAME }} \
+        --zone ${{ secrets.GKE_CLUSTER_ZONE }} \
+        --project ${{ secrets.GCP_PROJECT_ID }}
+
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v3
 
@@ -40,8 +57,30 @@ jobs:
         docker build -f dockerfile -t ${{ secrets.DOCKER_USERNAME }}/concrete-image-gallery-logic:latest .
         docker push ${{ secrets.DOCKER_USERNAME }}/concrete-image-gallery-logic:latest
 
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Set up Google Cloud SDK
+      uses: google-github-actions/setup-gcloud@v1
+      with:
+        version: 'latest'
+
+    - name: Authenticate to Google Cloud
+      uses: google-github-actions/auth@v1
+      with:
+        credentials_json: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+
+    # Step 2: Configure kubectl to connect to the GKE cluster
+    - name: Configure kubectl
+      run: |
+        gcloud container clusters get-credentials ${{ secrets.GKE_CLUSTER_NAME }} \
+        --zone ${{ secrets.GKE_CLUSTER_ZONE }} \
+        --project ${{ secrets.GCP_PROJECT_ID }}
+
+    # Step 3: Install Helm directly
     - name: Install Helm
-      uses: azure/setup-helm@v3
+      run: |
+        curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
 
     - name: Deploy NFS Server using Helm
       run: |
