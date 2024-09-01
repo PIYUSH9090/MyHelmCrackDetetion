@@ -1,4 +1,4 @@
-name: Build and Deploy Application
+name: Build and push docker images
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
       - master
 
 jobs:
-  build-and-deploy:
+  build-and-push:
     runs-on: ubuntu-latest
 
     steps:
