@@ -65,38 +65,3 @@ jobs:
         python3 populateCIP.py
         sleep 3
         helm install master-chart ./masterChart
-        sleep 5
-
-    - name: Retrieve LoadBalancer IPs
-      run: |
-        echo "ImageUpload service."
-        ImageUploadIp=""
-        ImageUploadPort=""
-        while [ -z $ImageUploadIp ]; do
-            sleep 5
-            ImageUploadIp=$(kubectl get service image-upload-svc-lb --output=jsonpath='{.status.loadBalancer.ingress[0].ip}')
-            ImageUploadPort=$(kubectl get service image-upload-svc-lb --output=jsonpath='{.spec.ports[0].port}')
-        done
-        echo "ImageUpload service is accessible at: $ImageUploadIp:$ImageUploadPort"
-
-        echo "*"
-        echo "*"
-
-        echo "concreteImageGallery service."
-        concreteImageGalleryIp=""
-        concreteImageGalleryPort=""
-        while [ -z $concreteImageGalleryIp ]; do
-            sleep 3
-            concreteImageGalleryIp=$(kubectl get service concrete-image-gallery-svc-lb --output=jsonpath='{.status.loadBalancer.ingress[0].ip}')
-            concreteImageGalleryPort=$(kubectl get service concrete-image-gallery-svc-lb --output=jsonpath='{.spec.ports[0].port}')
-        done
-        echo "concreteImageGallery service is accessible at: $concreteImageGalleryIp:$concreteImageGalleryPort"
-
-    - name: Output IPs as Job Output (Optional)
-      id: lb-ips
-      run: |
-        echo "::set-output name=imageUploadIp::$ImageUploadIp"
-        echo "::set-output name=imageUploadPort::$ImageUploadPort"
-        echo "::set-output name=concreteImageGalleryIp::$concreteImageGalleryIp"
-        echo "::set-output name=concreteImageGalleryPort::$concreteImageGalleryPort"
-
