@@ -9,4 +9,4 @@ spec:
   - protocol: "TCP"
     port: 5051
     targetPort: 5051
-  type: ClusterIP
+  type: LoadBalancer
