@@ -13,13 +13,13 @@ spec:
         pathType: Prefix  # Use Prefix path type for simple path matching
         backend:
           service:
-            name: image-upload-svc
+            name: image-upload
             port:
               number: 80
       - path: /gallery
         pathType: Prefix  # Use Prefix path type for simple path matching
         backend:
           service:
-            name: concrete-image-gallery-svc
+            name: concrete-image-gallery
             port:
               number: 80

@@ -1,27 +1,27 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: concrete-image-gallery-depl
+  name: concrete-image-gallery
 spec:
   selector:
     matchLabels:
-      app: concrete-image-gallery-pod
+      app: concrete-image-gallery
   replicas: 1
   template:
     metadata:
       labels:
-        app: concrete-image-gallery-pod
+        app: concrete-image-gallery
     spec:
       volumes:
         - name: concrete-images-pv-nfs
           persistentVolumeClaim:
             claimName: concrete-images-pvc-nfs
       containers:
-        - name: concrete-image-gallery-pod
+        - name: concrete-image-gallery
           image: "{{ .Values.global.concreteGalleryImage }}"
           imagePullPolicy: Always
           volumeMounts:
             - mountPath: "/app/uploads/images"
               name: concrete-images-pv-nfs
           ports:
-          - containerPort: 5051
+          - containerPort: 80

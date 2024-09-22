@@ -1,12 +1,12 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: crack-detection-svc
+  name: crack-detection
 spec:
   selector:
-    app: crack-detection-pod
+    app: crack-detection
   ports:
   - protocol: "TCP"
-    port: 5050
-    targetPort: 5050
+    port: 80
+    targetPort: 80
   # type: LoadBalancer

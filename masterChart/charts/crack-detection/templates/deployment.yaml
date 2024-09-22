@@ -1,23 +1,23 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: crack-detection-depl
+  name: crack-detection
 spec:
   selector:
     matchLabels:
-      app: crack-detection-pod
+      app: crack-detection
   replicas: 1
   template:
     metadata:
       labels:
-        app: crack-detection-pod
+        app: crack-detection
     spec:
       volumes:
         - name: concrete-images-pv-nfs
           persistentVolumeClaim:
             claimName: concrete-images-pvc-nfs
       containers:
-        - name: crack-detection-pod
+        - name: crack-detection
           image: "{{ .Values.global.crackDetectionImage }}"
           imagePullPolicy: IfNotPresent
           volumeMounts:
