@@ -6,18 +6,18 @@ metadata:
     nginx.ingress.kubernetes.io/rewrite-target: /uploaded  # Rewrite path to match backend
 spec:
   rules:
-  - host: concretecrackgallery.online  # Optional, if using a specific domain
+  - host: concretecrackgallery.online  # Domain for your ingress
     http:
       paths:
-      - path: /upload(/|$)(.*)
-        pathType: ImplementationSpecific
+      - path: /upload
+        pathType: Prefix  # Use Prefix path type for simple path matching
         backend:
           service:
             name: image-upload-svc
             port:
               number: 80
-      - path: /gallery(/|$)(.*)
-        pathType: ImplementationSpecific
+      - path: /gallery
+        pathType: Prefix  # Use Prefix path type for simple path matching
         backend:
           service:
             name: concrete-image-gallery-svc
