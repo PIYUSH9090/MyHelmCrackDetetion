@@ -3,13 +3,13 @@ kind: Ingress
 metadata:
   name: concrete-detection-ingress
   annotations:
-    nginx.ingress.kubernetes.io/rewrite-target: /upload  # Rewrite path to match backend
+    nginx.ingress.kubernetes.io/rewrite-target: /uploaded  # Rewrite path to match backend
 spec:
   rules:
   - host: concretecrackgallery.online  # Optional, if using a specific domain
     http:
       paths:
-      - path: /uploaded(/|$)(.*)
+      - path: /upload(/|$)(.*)
         pathType: ImplementationSpecific
         backend:
           service:
