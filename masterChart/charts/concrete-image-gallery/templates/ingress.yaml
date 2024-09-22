@@ -13,13 +13,13 @@ spec:
         pathType: ImplementationSpecific
         backend:
           service:
-            name: image-upload-svc-lb
+            name: image-upload-svc
             port:
               number: 80
       - path: /gallery(/|$)(.*)
         pathType: ImplementationSpecific
         backend:
           service:
-            name: concrete-image-gallery-svc-lb
+            name: concrete-image-gallery-svc
             port:
               number: 80
