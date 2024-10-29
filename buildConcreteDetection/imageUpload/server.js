@@ -21,7 +21,7 @@ const PORT = 3000;
 
 app.use(express.static('public'));
 
-app.post("/uploaded", (req, res) => {
+app.post("/upload", (req, res) => {
    upload(req, res, (err) => {
     if(err) {
       res.status(400).send("Something went wrong!");
