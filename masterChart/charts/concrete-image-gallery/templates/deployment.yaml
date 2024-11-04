@@ -24,4 +24,4 @@ spec:
             - mountPath: "/app/uploads/images"
               name: concrete-images-pv-nfs
           ports:
-          - containerPort: 5051
+          - containerPort: 80
