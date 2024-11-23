@@ -1,5 +1,6 @@
 set -e
 
+gcloud container clusters get-credentials crack-detection-cluster --zone us-central1-a --project concrete-detection-5
 cd buildConcreteDetection
 
 # Build all apps

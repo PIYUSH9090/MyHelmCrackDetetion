@@ -1,0 +1,39 @@
+# apiVersion: networking.k8s.io/v1
+# kind: Ingress
+# metadata:
+#   name: ingress-nginx
+#   annotations:
+#     nginx.ingress.kubernetes.io/rewrite-target: /
+# spec:
+#   rules:
+#   - host: concretecrackgallery.online
+#     http:
+#       paths:
+#       - path: /gallery
+#         pathType: Prefix
+#         backend:
+#           service:
+#             name: concrete-image-gallery-svc-lb
+#             port:
+#               number: 80
+
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nginx-ingress
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  rules:
+  - host: "concretecrackgallery.online"
+    http:
+      paths:
+      - pathType: Prefix
+        path: "/gallery"
+        backend:
+          service:
+            name: concrete-image-gallery-svc-lb
+            port:
+              number: 80
