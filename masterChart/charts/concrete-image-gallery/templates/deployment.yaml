@@ -18,7 +18,7 @@ spec:
             claimName: concrete-images-pvc-nfs
       containers:
         - name: concrete-image-gallery-pod
-          image: "{{ .Values.global.concreteGalleryImage }}"
+          image: empower9090/concrete-image-gallery-logic:latest
           imagePullPolicy: Always
           volumeMounts:
             - mountPath: "/app/uploads/images"
