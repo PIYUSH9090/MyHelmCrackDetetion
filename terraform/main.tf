@@ -30,8 +30,22 @@ resource "google_compute_disk" "concrete-gce-nfs-disk" {
   zone  = "us-central1-a" # Zone where the disk will be created
 }
 
+# Configure kubectl
+resource "local_file" "kubeconfig" {
+  content  = data.google_container_cluster.crack-detection-cluster.master_auth[0].cluster_ca_certificate
+  filename = "${path.module}/kubeconfig.yaml"
+}
+
+# Output for the cluster name
 output "cluster_name" {
   value = google_container_cluster.crack-detection-cluster.name
 }
 
-# TODO: gcloud config set project concrete-detection-6 <-- if it fails seeting the kubectl.
+# Output for configuring kubectl
+output "kubectl_config" {
+  value = <<EOT
+  gcloud container clusters get-credentials ${google_container_cluster.crack-detection-cluster.name} \
+    --region ${google_container_cluster.crack-detection-cluster.location} \
+    --project "concrete-detection-5"
+  EOT
+}

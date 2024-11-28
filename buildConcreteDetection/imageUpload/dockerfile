@@ -22,8 +22,8 @@ RUN pwd
 # it will show us all the read-write permission and access
 RUN ls -lrt	
 
-# port of expose is 3000
-EXPOSE 3000
+# port of expose is 80
+EXPOSE 80
 
 # run the node app
 CMD ["pm2-runtime", "server.js"]
