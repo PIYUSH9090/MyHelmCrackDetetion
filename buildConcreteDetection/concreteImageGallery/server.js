@@ -34,6 +34,6 @@ function getImagesFromDir(dirPath) {
     return allImages;
 }
 
-app.listen(5051, function () {
-    console.log(`Application is running at : localhost:5051`);
+app.listen(80, function () {
+    console.log(`Application is running at : localhost:80`);
 });

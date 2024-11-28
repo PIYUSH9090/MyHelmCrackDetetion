@@ -7,6 +7,6 @@ spec:
     app: concrete-image-gallery-pod
   ports:
   - protocol: "TCP"
-    port: 5051
-    targetPort: 5051
+    port: 80
+    targetPort: 80
   type: LoadBalancer
