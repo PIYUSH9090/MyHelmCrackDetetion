@@ -16,8 +16,8 @@ var upload = multer({ storage: storage }).single('photo');
 // const upload = multer({dest: __dirname + '/uploads/images'}).single('photo');
 
 const app = express();
-const PORT = 3000;
-// It will use the 3000 port to upload images
+const PORT = 80;
+// It will use the 80 port to upload images
 
 app.use(express.static('public'));
 
