@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - master
-      - ingress
+      - master-80
 
 jobs:
   build-and-push:
