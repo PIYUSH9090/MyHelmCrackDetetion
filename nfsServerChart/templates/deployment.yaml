@@ -57,8 +57,8 @@ spec:
           privileged: true
         volumeMounts:
         - mountPath: /exports
-          name: concrete-images-pv-nfs
+          name: mypvc
       volumes:
-      - name: concrete-images-pv-nfs
+      - name: mypvc
         persistentVolumeClaim:
-          claimName: concrete-images-pvc-nfs
+          claimName: mypvc
