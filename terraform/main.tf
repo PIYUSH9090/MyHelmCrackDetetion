@@ -1,51 +1,57 @@
-provider "google" {
-  project = "concrete-detection-5"
-  region  = "us-central1"
-}
-
-resource "google_container_cluster" "crack-detection-cluster" {
-  name     = "crack-detection-cluster"
-  location = "us-central1-a"  # Replace with your desired zone
-  initial_node_count = 2
-
-  # Use the default VPC and subnet settings
-  network            = "default"
-  subnetwork         = "default"
-
-  # Enable the GKE Autopilot mode
-  release_channel {
-    channel = "REGULAR"
+terraform {
+  required_providers {
+    digitalocean = {
+      source = "digitalocean/digitalocean"
+      version = "~> 1.22"
+    }
   }
 }
 
-data "google_container_cluster" "crack-detection-cluster" {
-  name     = google_container_cluster.crack-detection-cluster.name
-  location = google_container_cluster.crack-detection-cluster.location
+provider "digitalocean" {
+  token = var.digitalocean_token
 }
 
-resource "google_compute_disk" "concrete-gce-nfs-disk" {
-  name  = "concrete-gce-nfs-disk"
-  size  = 20 # Size of the disk in gigabytes
-  type  = "pd-standard" # You can change the disk type as needed
-  zone  = "us-central1-a" # Zone where the disk will be created
+variable "digitalocean_token" {
+  description = "DigitalOcean API token"
+  type        = string
+  default     = "dop_v1_553665395661aad8241898d07115a933aa543c46dae7319613dae28cd36d4e98"
 }
 
-# Configure kubectl
-resource "local_file" "kubeconfig" {
-  content  = data.google_container_cluster.crack-detection-cluster.master_auth[0].cluster_ca_certificate
-  filename = "${path.module}/kubeconfig.yaml"
+variable "cluster_name" {
+  description = "Name of the Kubernetes cluster"
+  default     = "do-cluster"
 }
 
-# Output for the cluster name
-output "cluster_name" {
-  value = google_container_cluster.crack-detection-cluster.name
+variable "region" {
+  description = "DigitalOcean region"
+  default     = "nyc3"
 }
 
-# Output for configuring kubectl
-output "kubectl_config" {
-  value = <<EOT
-  gcloud container clusters get-credentials ${google_container_cluster.crack-detection-cluster.name} \
-    --region ${google_container_cluster.crack-detection-cluster.location} \
-    --project "concrete-detection-5"
-  EOT
+variable "node_count" {
+  description = "Number of nodes in the Kubernetes cluster"
+  default     = 2
+}
+
+variable "node_size" {
+  description = "Node size for the Kubernetes cluster"
+  default     = "s-1vcpu-2gb"
+}
+
+# Create Kubernetes Cluster
+resource "digitalocean_kubernetes_cluster" "do_cluster" {
+  name   = var.cluster_name
+  region = var.region
+  version = "1.31.1-do.5" # Specify the Kubernetes version
+
+  node_pool {
+    name       = "default-pool"
+    size       = var.node_size
+    node_count = var.node_count
+  }
+}
+
+# Output for Kubernetes Config
+output "kubeconfig" {
+  value = digitalocean_kubernetes_cluster.do_cluster.kube_config[0].raw_config
+  sensitive = true
 }

@@ -1,3 +1,34 @@
+# apiVersion: apps/v1
+# kind: Deployment
+# metadata:
+#   labels:
+#     app: nfs-server
+#   name: nfs-server
+# spec:
+#   replicas: 1
+#   selector:
+#     matchLabels:
+#       app: nfs-server
+#   strategy: {}
+#   template:
+#     metadata:
+#       creationTimestamp: null
+#       labels:
+#         app: nfs-server
+#     spec:
+#       containers:
+#       - image: nginx:latest
+#         name: nginx
+#         resources: {}
+#         volumeMounts:
+#         - mountPath: /data
+#           name: data
+#       volumes:
+#       - name: data
+#         persistentVolumeClaim:
+#           claimName: nfs-data
+
+
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -25,10 +56,9 @@ spec:
         securityContext:
           privileged: true
         volumeMounts:
-          - mountPath: /exports
-            name: mypvc
+        - mountPath: /exports
+          name: concrete-images-pv-nfs
       volumes:
-        - name: mypvc
-          gcePersistentDisk:
-            pdName: concrete-gce-nfs-disk
-            fsType: ext4
+      - name: concrete-images-pv-nfs
+        persistentVolumeClaim:
+          claimName: concrete-images-pvc-nfs
