@@ -3,6 +3,8 @@ name: Terraform GKE Cluster Deletion
 # Triggered manually from the GitHub Actions tab
 on:
   workflow_dispatch:
+    branches:
+      - DO-cluster
 
 env:
   TF_WORKING_DIR: ./terraform  # Adjust this to your Terraform files location
