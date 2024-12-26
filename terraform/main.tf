@@ -19,7 +19,7 @@ variable "digitalocean_token" {
 
 variable "cluster_name" {
   description = "Name of the Kubernetes cluster"
-  default     = "do-cluster"
+  default     = "crack-detection-cluster"
 }
 
 variable "region" {
@@ -38,7 +38,7 @@ variable "node_size" {
 }
 
 # Create Kubernetes Cluster
-resource "digitalocean_kubernetes_cluster" "do_cluster" {
+resource "digitalocean_kubernetes_cluster" "crack-detection-cluster" {
   name   = var.cluster_name
   region = var.region
   version = "1.31.1-do.5" # Specify the Kubernetes version
@@ -52,6 +52,6 @@ resource "digitalocean_kubernetes_cluster" "do_cluster" {
 
 # Output for Kubernetes Config
 output "kubeconfig" {
-  value = digitalocean_kubernetes_cluster.do_cluster.kube_config[0].raw_config
-  sensitive = true
+  value = digitalocean_kubernetes_cluster.crack-detection-cluster.kube_config[0].raw_config
+  sensitive = false
 }

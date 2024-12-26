@@ -1,0 +1,51 @@
+name: Terraform DigitalOcean K8s Cluster
+
+on:
+  workflow_dispatch:
+
+env:
+  TF_WORKING_DIR: ./terraform # Adjust to your Terraform directory path
+
+jobs:
+  terraform:
+    name: Terraform Pipeline
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v3
+
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@v2
+      with:
+        terraform_version: 1.5.0
+        cli_config_credentials_token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+
+    - name: Initialize Terraform
+      run: terraform init
+      working-directory: ${{ env.TF_WORKING_DIR }}
+
+    - name: Terraform Plan
+      id: plan
+      run: terraform plan -var "do_token=${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}"
+      working-directory: ${{ env.TF_WORKING_DIR }}
+
+    - name: Terraform Apply
+      if: github.event_name == 'workflow_dispatch'
+      id: apply
+      run: terraform apply -auto-approve -var "do_token=${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}"
+      working-directory: ${{ env.TF_WORKING_DIR }}
+
+    - name: Export Kubeconfig
+      if: github.event.name == 'workflow_dispatch'
+      run: |
+        echo "${{ steps.apply.outputs.kubeconfig }}" > kubeconfig
+        echo "::set-output name=kubeconfig::$(cat kubeconfig)"
+      id: kubeconfig
+
+    - name: Save Kubeconfig as Artifact
+      if: github.event_name == 'workflow_dispatch'
+      uses: actions/upload-artifact@v3
+      with:
+        name: kubeconfig
+        path: kubeconfig
