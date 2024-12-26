@@ -27,13 +27,13 @@ jobs:
 
     - name: Terraform Plan
       id: plan
-      run: terraform plan -var "do_token=${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}"
+      run: terraform plan -var "digitalocean_token=${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}"
       working-directory: ${{ env.TF_WORKING_DIR }}
 
     - name: Terraform Apply
       if: github.event_name == 'workflow_dispatch'
       id: apply
-      run: terraform apply -auto-approve -var "do_token=${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}"
+      run: terraform apply -auto-approve -var "digitalocean_token=${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}"
       working-directory: ${{ env.TF_WORKING_DIR }}
 
     - name: Export Kubeconfig
