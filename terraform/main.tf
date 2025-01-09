@@ -48,4 +48,5 @@ output "kubectl_config" {
     --region ${google_container_cluster.crack-detection-cluster.location} \
     --project "concrete-detection-5"
   EOT
+  sensitive = true
 }
