@@ -53,5 +53,5 @@ resource "digitalocean_kubernetes_cluster" "crack-detection-cluster" {
 # Output for Kubernetes Config
 output "kubeconfig" {
   value = digitalocean_kubernetes_cluster.crack-detection-cluster.kube_config[0].raw_config
-  sensitive = false
+  sensitive = true
 }
