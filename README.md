@@ -2,7 +2,7 @@
 
 # Concrete Crack Detection Through a 3 Part Application
 
-   *This application has 3 components. It analyses uploaded concrete photos to find cracks. This is implemented and deployed locally first, then to GCLoud. We will do all of this in a hands on manner.*
+   *This application has 3 components. It analyses uploaded concrete photos to find cracks. This is implemented and deployed locally first, then to DigitalOcean. We will do all of this in a hands on manner.*
 
 ## Audience
 
@@ -34,7 +34,7 @@ The objective is,
 
    3. Containerize it.
 
-   4. Then move to GCP on the cloud.
+   4. Then move to DigitalOcean on the cloud.
 
 The purpose is NOT,
 
@@ -49,7 +49,7 @@ The purpose is NOT,
 
 **Setup & configuration of gCloud and Docker**
 
-   Let us follow this for setup and documentation, see [here](gCloudDockerSetup.md).
+   Let us follow this for setup and documentation, see [here](digitalOceanSetup.md).
 
    Follow [these](runningLocally.md) 3 steps for installing the app locally.
 
@@ -67,10 +67,6 @@ The purpose is NOT,
 ## Running the application
 
    Let's run each application component one at a time.
-
-### GKE cluster and Persistent Disk creation
-
-   **Step-1** Let us install GKE Cluster and Persistent Disk, by following [this](clusterPd.md) page.
 
 ### NFS server and volume creation
 
@@ -93,20 +89,6 @@ The purpose is NOT,
 
    ![Folder Structure of components](/docScreenshots/folderStructure.png)
 
-
-   **Step-5** Three components have the following 5 folders. Let see below picture.
-
-   ![Inside Component](/docScreenshots/insideComponent.png)
-
-   1) **app** :- Inside this folder we will get the set of instructions for building a specific component, along with a `dockerfile`.
-
-   2) **gKE** :- Inside this folder we will get `shell script` to run specific components.
-
-   3) **local** :- Inside this folder we will get `shell script` and `local.md` files to understand and run components `locally`.
-
-   4) **logs** :- Inside this folder we will get `logs` of the app when it creates a `docker image` and pushing it on dockerhub.
-
-   5) **resourceManifests** :- Inside this folder we will get `YAML` files for deployment and services of gcloud.
 
 ### Image Upload Component
 
