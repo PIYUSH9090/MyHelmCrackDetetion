@@ -1,4 +1,4 @@
-<img src="https://avatars2.githubusercontent.com/u/2810941?v=3&s=10000" alt="Google Cloud Platform logo" title="Google Cloud Platform" align="right" height="150" width="150"/>
+<img src="https://brandlogos.net/wp-content/uploads/2022/10/digitalocean-logo_brandlogos.net_6anvr.png" alt="Digital Ocean logo" title="Digital Ocean" align="right" height="150" width="150"/>
 
 # Concrete Crack Detection Through a 3 Part Application
 
