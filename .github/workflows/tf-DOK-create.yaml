@@ -7,6 +7,10 @@ on:
         description: 'Action to perform (create or destroy)'
         required: true
         default: 'create'
+      branch:
+        description: 'Branch containing Terraform code'
+        required: true
+        default: 'terraform-branch-name'
 
 env:
   TF_WORKING_DIR: ./terraform # Adjust this to the directory where your Terraform code is located
@@ -19,6 +23,8 @@ jobs:
     steps:
     - name: Checkout Repository
       uses: actions/checkout@v3
+      with:
+        ref: ${{ github.event.inputs.branch }} # Checkout the specified branch
 
     - name: Setup Terraform
       uses: hashicorp/setup-terraform@v2
