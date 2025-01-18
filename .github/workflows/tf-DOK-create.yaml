@@ -33,17 +33,16 @@ jobs:
         cli_config_credentials_token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
 
     - name: Initialize Terraform
-      run: terraform init
+      run: terraform init -backend-config="key=${{ github.event.inputs.branch }}/terraform.tfstate"
       working-directory: ${{ env.TF_WORKING_DIR }}
 
-    - name: Terraform Plan
-      id: plan
+    - name: Terraform Plan (Create)
+      if: github.event.inputs.action == 'create'
       run: terraform plan -var "digitalocean_token=${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}"
       working-directory: ${{ env.TF_WORKING_DIR }}
 
     - name: Terraform Apply
       if: github.event.inputs.action == 'create'
-      id: apply
       run: terraform apply -auto-approve -var "digitalocean_token=${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}"
       working-directory: ${{ env.TF_WORKING_DIR }}
 
@@ -59,6 +58,11 @@ jobs:
       with:
         name: kubeconfig
         path: ${{ env.TF_WORKING_DIR }}/kubeconfig
+
+    - name: Terraform Plan (Destroy)
+      if: github.event.inputs.action == 'destroy'
+      run: terraform plan -destroy -var "digitalocean_token=${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}"
+      working-directory: ${{ env.TF_WORKING_DIR }}
 
     - name: Terraform Destroy
       if: github.event.inputs.action == 'destroy'
