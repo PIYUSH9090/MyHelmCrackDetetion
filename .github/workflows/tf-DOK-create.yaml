@@ -10,7 +10,7 @@ on:
       branch:
         description: 'Branch containing Terraform code'
         required: true
-        default: 'terraform-branch-name'
+        default: 'DO-cluster'
 
 env:
   TF_WORKING_DIR: ./terraform # Adjust this to the directory where your Terraform code is located
