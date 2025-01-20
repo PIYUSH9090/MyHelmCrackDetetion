@@ -43,7 +43,7 @@ jobs:
       run: |
         terraform init \
           -backend-config="endpoint=nyc3.digitaloceanspaces.com" \
-          -backend-config="terraform-crack-detection" \
+          -backend-config="bucket=terraform-crack-detection" \
           -backend-config="key=DO-cluster/terraform.tfstate" \
           -backend-config="region=us-east-1" \
           -backend-config="access_key=${{ secrets.SPACES_ACCESS_KEY }}" \
