@@ -13,7 +13,7 @@ on:
         default: 'DO-cluster'
 
 env:
-  TF_WORKING_DIR: ./terraform # Adjust this to the directory where your Terraform code is located
+  TF_WORKING_DIR: ./terraform
 
 jobs:
   terraform:
@@ -23,8 +23,6 @@ jobs:
     steps:
     - name: Checkout Repository
       uses: actions/checkout@v3
-      with:
-        ref: ${{ github.event.inputs.branch }} # Checkout the specified branch
 
     - name: Setup Terraform
       uses: hashicorp/setup-terraform@v2
@@ -32,8 +30,15 @@ jobs:
         terraform_version: 1.5.0
         cli_config_credentials_token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
 
+    - name: Restore Terraform State
+      if: github.event.inputs.action == 'destroy'
+      uses: actions/download-artifact@v4
+      with:
+        name: terraform-state
+        path: ${{ env.TF_WORKING_DIR }}
+
     - name: Initialize Terraform
-      run: terraform init -backend-config="key=${{ github.event.inputs.branch }}/terraform.tfstate"
+      run: terraform init
       working-directory: ${{ env.TF_WORKING_DIR }}
 
     - name: Terraform Plan (Create)
@@ -46,18 +51,12 @@ jobs:
       run: terraform apply -auto-approve -var "digitalocean_token=${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}"
       working-directory: ${{ env.TF_WORKING_DIR }}
 
-    - name: Export Kubeconfig
-      if: github.event.inputs.action == 'create'
-      run: |
-        terraform output -raw kubeconfig > kubeconfig
-      working-directory: ${{ env.TF_WORKING_DIR }}
-
-    - name: Save Kubeconfig as Artifact
+    - name: Save Terraform State
       if: github.event.inputs.action == 'create'
       uses: actions/upload-artifact@v4
       with:
-        name: kubeconfig
-        path: ${{ env.TF_WORKING_DIR }}/kubeconfig
+        name: terraform-state
+        path: ${{ env.TF_WORKING_DIR }}/terraform.tfstate
 
     - name: Terraform Plan (Destroy)
       if: github.event.inputs.action == 'destroy'
@@ -68,3 +67,4 @@ jobs:
       if: github.event.inputs.action == 'destroy'
       run: terraform destroy -auto-approve -var "digitalocean_token=${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}"
       working-directory: ${{ env.TF_WORKING_DIR }}
+
