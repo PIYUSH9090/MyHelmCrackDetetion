@@ -4,16 +4,20 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'Action to perform (create or destroy)'
+        description: "Choose an action: create or destroy"
         required: true
-        default: 'create'
+        default: "create"
+        type: choice
+        options:
+          - create
+          - destroy
       branch:
-        description: 'Branch containing Terraform code'
+        description: "Branch to use for Terraform code"
         required: true
-        default: 'DO-cluster'
+        default: "DO-cluster"
 
 env:
-  TF_WORKING_DIR: ./terraform
+  TF_WORKING_DIR: ./terraform # Adjust to your Terraform directory path
 
 jobs:
   terraform:
@@ -23,6 +27,8 @@ jobs:
     steps:
     - name: Checkout Repository
       uses: actions/checkout@v3
+      with:
+        ref: ${{ github.event.inputs.branch }}
 
     - name: Setup Terraform
       uses: hashicorp/setup-terraform@v2
@@ -30,24 +36,19 @@ jobs:
         terraform_version: 1.5.0
         cli_config_credentials_token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
 
-    - name: Restore Terraform State
-      if: github.event.inputs.action == 'destroy'
-      uses: actions/download-artifact@v4
-      with:
-        name: terraform-state
-        path: ${{ env.TF_WORKING_DIR }}
-
     - name: Initialize Terraform
       run: terraform init
       working-directory: ${{ env.TF_WORKING_DIR }}
 
-    - name: Terraform Plan (Create)
+    - name: Terraform Plan
       if: github.event.inputs.action == 'create'
+      id: plan
       run: terraform plan -var "digitalocean_token=${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}"
       working-directory: ${{ env.TF_WORKING_DIR }}
 
     - name: Terraform Apply
       if: github.event.inputs.action == 'create'
+      id: apply
       run: terraform apply -auto-approve -var "digitalocean_token=${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}"
       working-directory: ${{ env.TF_WORKING_DIR }}
 
@@ -58,13 +59,15 @@ jobs:
         name: terraform-state
         path: ${{ env.TF_WORKING_DIR }}/terraform.tfstate
 
-    - name: Terraform Plan (Destroy)
+    - name: Download Terraform State
       if: github.event.inputs.action == 'destroy'
-      run: terraform plan -destroy -var "digitalocean_token=${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}"
-      working-directory: ${{ env.TF_WORKING_DIR }}
+      uses: actions/download-artifact@v4
+      with:
+        name: terraform-state
+        path: ${{ env.TF_WORKING_DIR }}
 
     - name: Terraform Destroy
       if: github.event.inputs.action == 'destroy'
+      id: destroy
       run: terraform destroy -auto-approve -var "digitalocean_token=${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}"
       working-directory: ${{ env.TF_WORKING_DIR }}
-
