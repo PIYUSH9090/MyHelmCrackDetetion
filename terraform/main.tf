@@ -5,7 +5,7 @@ terraform {
     key        = "terraform.tfstate" # Path to the state file in the Space
     region     = "us-east-1"         # Use `us-east-1` for compatibility with DigitalOcean Spaces
     access_key = "DO003A2HABRYHVABKLRA"
-    secret_key = "/IXYI0K9Yj1DMmA4cQKmjWcGuGRbnMyq16e8txC2gNQ"
+    secret_key = "Rj9MyRPCGo/WQfXkAb9UBkqiVa8SjaEt0X9gq+9fBWg"
   }
 
   required_providers {
