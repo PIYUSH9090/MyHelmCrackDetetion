@@ -36,8 +36,18 @@ jobs:
         terraform_version: 1.5.0
         cli_config_credentials_token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
 
-    - name: Initialize Terraform
-      run: terraform init
+    - name: Initialize Terraform with Backend Configuration
+      env:
+        AWS_ACCESS_KEY_ID: ${{ secrets.SPACES_ACCESS_KEY }}
+        AWS_SECRET_ACCESS_KEY: ${{ secrets.SPACES_SECRET_KEY }}
+      run: |
+        terraform init \
+          -backend-config="endpoint=nyc3.digitaloceanspaces.com" \
+          -backend-config="bucket=terraform-backend" \
+          -backend-config="key=DO-cluster/terraform.tfstate" \
+          -backend-config="region=us-east-1" \
+          -backend-config="access_key=${{ secrets.SPACES_ACCESS_KEY }}" \
+          -backend-config="secret_key=${{ secrets.SPACES_SECRET_KEY }}"
       working-directory: ${{ env.TF_WORKING_DIR }}
 
     - name: Terraform Plan
@@ -51,20 +61,6 @@ jobs:
       id: apply
       run: terraform apply -auto-approve -var "digitalocean_token=${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}"
       working-directory: ${{ env.TF_WORKING_DIR }}
-
-    - name: Save Terraform State
-      if: github.event.inputs.action == 'create'
-      uses: actions/upload-artifact@v4
-      with:
-        name: terraform-state
-        path: ${{ env.TF_WORKING_DIR }}/terraform.tfstate
-
-    - name: Download Terraform State
-      if: github.event.inputs.action == 'destroy'
-      uses: actions/download-artifact@v4
-      with:
-        name: terraform-state
-        path: ${{ env.TF_WORKING_DIR }}
 
     - name: Terraform Destroy
       if: github.event.inputs.action == 'destroy'
