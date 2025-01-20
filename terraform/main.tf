@@ -4,7 +4,7 @@ terraform {
     bucket     = "terraform-crack-detection" # Replace with your Space name
     key        = "terraform.tfstate" # Path to the state file in the Space
     region     = "us-east-1"         # Use `us-east-1` for compatibility with DigitalOcean Spaces
-    access_key = "DO003A2HABRYHVABKLRA"
+    access_key = "DO00VQ9J4UX4J4T3HKAY"
     secret_key = "Rj9MyRPCGo/WQfXkAb9UBkqiVa8SjaEt0X9gq+9fBWg"
   }
 
