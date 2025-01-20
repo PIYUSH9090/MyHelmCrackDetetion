@@ -37,9 +37,6 @@ jobs:
         cli_config_credentials_token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
 
     - name: Initialize Terraform with Backend Configuration
-      env:
-        AWS_ACCESS_KEY_ID: ${{ secrets.SPACES_ACCESS_KEY }}
-        AWS_SECRET_ACCESS_KEY: ${{ secrets.SPACES_SECRET_KEY }}
       run: |
         terraform init \
           -backend-config="endpoint=nyc3.digitaloceanspaces.com" \
