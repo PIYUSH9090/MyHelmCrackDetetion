@@ -4,8 +4,8 @@ terraform {
     bucket     = "terraform-crack-detection" # Replace with your Space name
     key        = "terraform.tfstate" # Path to the state file in the Space
     region     = "us-east-1"         # Use `us-east-1` for compatibility with DigitalOcean Spaces
-    access_key = var.spaces_access_key
-    secret_key = var.spaces_secret_key
+    access_key = "DO003A2HABRYHVABKLRA"
+    secret_key = "/IXYI0K9Yj1DMmA4cQKmjWcGuGRbnMyq16e8txC2gNQ"
   }
 
   required_providers {
@@ -14,18 +14,6 @@ terraform {
       version = "~> 1.22"
     }
   }
-}
-
-variable "spaces_access_key" {
-  description = "DigitalOcean Spaces access key"
-  type        = string
-  default     = "DO003A2HABRYHVABKLRA"
-}
-
-variable "spaces_secret_key" {
-  description = "DigitalOcean Spaces secret key"
-  type        = string
-  default     = "/IXYI0K9Yj1DMmA4cQKmjWcGuGRbnMyq16e8txC2gNQ"
 }
 
 provider "digitalocean" {
