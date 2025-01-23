@@ -1,17 +1,15 @@
 terraform {
   backend "s3" {
     endpoint   = "nyc3.digitaloceanspaces.com"
-    bucket     = "terraform-crack-detection" # Replace with your Space name
-    key        = "terraform.tfstate" # Path to the state file in the Space
-    region     = "us-east-1"         # Use `us-east-1` for compatibility with DigitalOcean Spaces
-    access_key = "DO00VQ9J4UX4J4T3HKAY"
-    secret_key = "Rj9MyRPCGo/WQfXkAb9UBkqiVa8SjaEt0X9gq+9fBWg"
+    bucket     = "terraform-crack-detection"
+    key        = "DO-cluster/terraform.tfstate"
+    region     = "us-east-1"
   }
 
   required_providers {
     digitalocean = {
       source  = "digitalocean/digitalocean"
-      version = "~> 1.22"
+      version = "~> 2.34.0"
     }
   }
 }
@@ -23,7 +21,7 @@ provider "digitalocean" {
 variable "digitalocean_token" {
   description = "DigitalOcean API token"
   type        = string
-  default     = "dop_v1_553665395661aad8241898d07115a933aa543c46dae7319613dae28cd36d4e98"
+  sensitive   = true
 }
 
 variable "cluster_name" {
@@ -48,9 +46,9 @@ variable "node_size" {
 
 # Create Kubernetes Cluster
 resource "digitalocean_kubernetes_cluster" "crack-detection-cluster" {
-  name   = var.cluster_name
-  region = var.region
-  version = "1.31.1-do.5" # Specify the Kubernetes version
+  name    = var.cluster_name
+  region  = var.region
+  version = "1.28.3-do.0"
 
   node_pool {
     name       = "default-pool"
@@ -61,6 +59,15 @@ resource "digitalocean_kubernetes_cluster" "crack-detection-cluster" {
 
 # Output for Kubernetes Config
 output "kubeconfig" {
-  value = digitalocean_kubernetes_cluster.crack-detection-cluster.kube_config[0].raw_config
+  value     = digitalocean_kubernetes_cluster.crack-detection-cluster.kube_config[0].raw_config
   sensitive = true
+}
+
+# Outputs for Cluster Details
+output "cluster_endpoint" {
+  value = digitalocean_kubernetes_cluster.crack-detection-cluster.endpoint
+}
+
+output "cluster_id" {
+  value = digitalocean_kubernetes_cluster.crack-detection-cluster.id
 }
