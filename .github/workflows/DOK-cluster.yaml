@@ -1,4 +1,4 @@
-name: DigitalOcean K8s cluster
+name: DigitalOcean K8s Cluster
 
 on:
   workflow_dispatch:
@@ -18,6 +18,7 @@ on:
 
 env:
   TF_WORKING_DIR: ./terraform
+  TF_VAR_digitalocean_token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
 
 jobs:
   terraform:
@@ -34,20 +35,24 @@ jobs:
       uses: hashicorp/setup-terraform@v3
       with:
         terraform_version: 1.7.0
-        cli_config_credentials_token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+
+    - name: Configure AWS Credentials for DigitalOcean Spaces
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        aws-access-key-id: ${{ secrets.SPACES_ACCESS_KEY }}
+        aws-secret-access-key: ${{ secrets.SPACES_SECRET_KEY }}
+        aws-region: us-east-1
 
     - name: Initialize Terraform with Backend Configuration
-      env:
-        SPACES_ACCESS_KEY: ${{ secrets.SPACES_ACCESS_KEY }}
-        SPACES_SECRET_KEY: ${{ secrets.SPACES_SECRET_KEY }}
       run: |
         terraform init \
-          -backend-config="endpoint=nyc3.digitaloceanspaces.com" \
           -backend-config="bucket=terraform-crack-detection" \
           -backend-config="key=DO-cluster/terraform.tfstate" \
           -backend-config="region=us-east-1" \
-          -backend-config="access_key=${{ secrets.SPACES_ACCESS_KEY }}" \
-          -backend-config="secret_key=${{ secrets.SPACES_SECRET_KEY }}"
+          -backend-config="endpoints.s3=https://nyc3.digitaloceanspaces.com" \
+          -backend-config="skip_credentials_validation=true" \
+          -backend-config="skip_metadata_api_check=true" \
+          -backend-config="skip_region_validation=true"
       working-directory: ${{ env.TF_WORKING_DIR }}
 
     - name: Terraform Validate
@@ -56,34 +61,20 @@ jobs:
 
     - name: Terraform Plan
       if: github.event.inputs.action == 'create'
-      id: plan
-      run: terraform plan -var "digitalocean_token=${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}"
+      run: terraform plan
       working-directory: ${{ env.TF_WORKING_DIR }}
 
     - name: Terraform Apply
       if: github.event.inputs.action == 'create'
-      id: apply
-      run: terraform apply -auto-approve -var "digitalocean_token=${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}"
+      run: terraform apply -auto-approve
       working-directory: ${{ env.TF_WORKING_DIR }}
 
     - name: Terraform Plan Destroy
       if: github.event.inputs.action == 'destroy'
-      id: plan-destroy
-      run: terraform plan -destroy -var "digitalocean_token=${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}"
+      run: terraform plan -destroy
       working-directory: ${{ env.TF_WORKING_DIR }}
 
     - name: Terraform Destroy
       if: github.event.inputs.action == 'destroy'
-      id: destroy
-      run: terraform destroy -auto-approve -var "digitalocean_token=${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}"
-      working-directory: ${{ env.TF_WORKING_DIR }}
-
-    - name: Save Kubeconfig
-      if: github.event.inputs.action == 'create'
-      env:
-        KUBECONFIG_CONTENT: ${{ steps.apply.outputs.kubeconfig }}
-      run: |
-        mkdir -p $HOME/.kube
-        echo "$KUBECONFIG_CONTENT" > $HOME/.kube/config
-        chmod 600 $HOME/.kube/config
+      run: terraform destroy -auto-approve
       working-directory: ${{ env.TF_WORKING_DIR }}
