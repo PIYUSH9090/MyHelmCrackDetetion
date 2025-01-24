@@ -1,5 +1,12 @@
 terraform {
-  backend "s3" {}  # Use an empty block to allow backend configuration via CLI
+  backend "s3" {
+    endpoint   = "nyc3.digitaloceanspaces.com"
+    bucket     = "terraform-crack-detection"
+    key        = "DO-cluster/terraform.tfstate"
+    region     = "us-east-1"
+    access_key = "DO00VQ9J4UX4J4T3HKAY"
+    secret_key = "Rj9MyRPCGo/WQfXkAb9UBkqiVa8SjaEt0X9gq+9fBWg"
+  }
 
   required_providers {
     digitalocean = {
@@ -16,7 +23,7 @@ provider "digitalocean" {
 variable "digitalocean_token" {
   description = "DigitalOcean API token"
   type        = string
-  sensitive   = true
+  default     = "dop_v1_553665395661aad8241898d07115a933aa543c46dae7319613dae28cd36d4e98"
 }
 
 variable "cluster_name" {
