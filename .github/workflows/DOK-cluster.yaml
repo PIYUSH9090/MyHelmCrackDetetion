@@ -1,4 +1,4 @@
-name: DigitalOcean K8s Cluster
+name: Terraform DigitalOcean K8s Cluster
 
 on:
   workflow_dispatch:
@@ -19,6 +19,8 @@ on:
 env:
   TF_WORKING_DIR: ./terraform
   TF_VAR_digitalocean_token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+  TF_VAR_spaces_access_key: ${{ secrets.SPACES_ACCESS_KEY }}
+  TF_VAR_spaces_secret_key: ${{ secrets.SPACES_SECRET_KEY }}
 
 jobs:
   terraform:
@@ -36,23 +38,8 @@ jobs:
       with:
         terraform_version: 1.7.0
 
-    - name: Configure AWS Credentials for DigitalOcean Spaces
-      uses: aws-actions/configure-aws-credentials@v4
-      with:
-        aws-access-key-id: ${{ secrets.SPACES_ACCESS_KEY }}
-        aws-secret-access-key: ${{ secrets.SPACES_SECRET_KEY }}
-        aws-region: us-east-1
-
     - name: Initialize Terraform with Backend Configuration
-      run: |
-        terraform init \
-          -backend-config="bucket=terraform-crack-detection" \
-          -backend-config="key=DO-cluster/terraform.tfstate" \
-          -backend-config="region=us-east-1" \
-          -backend-config="endpoints.s3=https://nyc3.digitaloceanspaces.com" \
-          -backend-config="skip_credentials_validation=true" \
-          -backend-config="skip_metadata_api_check=true" \
-          -backend-config="skip_region_validation=true"
+      run: terraform init
       working-directory: ${{ env.TF_WORKING_DIR }}
 
     - name: Terraform Validate
