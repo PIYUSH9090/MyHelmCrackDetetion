@@ -1,75 +1,52 @@
-terraform {
-  backend "s3" {
-    endpoint   = "nyc3.digitaloceanspaces.com"
-    bucket     = "terraform-crack-detection"
-    key        = "DO-cluster/terraform.tfstate"
-    region     = "us-east-1"
-    access_key = "DO00VQ9J4UX4J4T3HKAY"
-    secret_key = "Rj9MyRPCGo/WQfXkAb9UBkqiVa8SjaEt0X9gq+9fBWg"
-  }
-
-  required_providers {
-    digitalocean = {
-      source  = "digitalocean/digitalocean"
-      version = "~> 2.34.0"
-    }
-  }
+provider "google" {
+  project = "concrete-detection-5"
+  region  = "us-central1"
 }
 
-provider "digitalocean" {
-  token = var.digitalocean_token
-}
+resource "google_container_cluster" "crack-detection-cluster" {
+  name     = "crack-detection-cluster"
+  location = "us-central1-a"  # Replace with your desired zone
+  initial_node_count = 2
 
-variable "digitalocean_token" {
-  description = "DigitalOcean API token"
-  type        = string
-  default     = "dop_v1_553665395661aad8241898d07115a933aa543c46dae7319613dae28cd36d4e98"
-}
+  # Use the default VPC and subnet settings
+  network            = "default"
+  subnetwork         = "default"
 
-variable "cluster_name" {
-  description = "Name of the Kubernetes cluster"
-  default     = "crack-detection-cluster"
-}
-
-variable "region" {
-  description = "DigitalOcean region"
-  default     = "nyc3"
-}
-
-variable "node_count" {
-  description = "Number of nodes in the Kubernetes cluster"
-  default     = 2
-}
-
-variable "node_size" {
-  description = "Node size for the Kubernetes cluster"
-  default     = "s-1vcpu-2gb"
-}
-
-# Create Kubernetes Cluster
-resource "digitalocean_kubernetes_cluster" "crack-detection-cluster" {
-  name    = var.cluster_name
-  region  = var.region
-  version = "1.28.3-do.0"
-
-  node_pool {
-    name       = "default-pool"
-    size       = var.node_size
-    node_count = var.node_count
+  # Enable the GKE Autopilot mode
+  release_channel {
+    channel = "REGULAR"
   }
 }
 
-# Output for Kubernetes Config
-output "kubeconfig" {
-  value     = digitalocean_kubernetes_cluster.crack-detection-cluster.kube_config[0].raw_config
+data "google_container_cluster" "crack-detection-cluster" {
+  name     = google_container_cluster.crack-detection-cluster.name
+  location = google_container_cluster.crack-detection-cluster.location
+}
+
+resource "google_compute_disk" "concrete-gce-nfs-disk" {
+  name  = "concrete-gce-nfs-disk"
+  size  = 20 # Size of the disk in gigabytes
+  type  = "pd-standard" # You can change the disk type as needed
+  zone  = "us-central1-a" # Zone where the disk will be created
+}
+
+# Configure kubectl
+resource "local_file" "kubeconfig" {
+  content  = data.google_container_cluster.crack-detection-cluster.master_auth[0].cluster_ca_certificate
+  filename = "${path.module}/kubeconfig.yaml"
+}
+
+# Output for the cluster name
+output "cluster_name" {
+  value = google_container_cluster.crack-detection-cluster.name
+}
+
+# Output for configuring kubectl
+output "kubectl_config" {
+  value = <<EOT
+  gcloud container clusters get-credentials ${google_container_cluster.crack-detection-cluster.name} \
+    --region ${google_container_cluster.crack-detection-cluster.location} \
+    --project "concrete-detection-5"
+  EOT
   sensitive = true
-}
-
-# Outputs for Cluster Details
-output "cluster_endpoint" {
-  value = digitalocean_kubernetes_cluster.crack-detection-cluster.endpoint
-}
-
-output "cluster_id" {
-  value = digitalocean_kubernetes_cluster.crack-detection-cluster.id
 }
