@@ -1,6 +1,6 @@
 terraform {
   backend "s3" {
-    endpoint   = "nyc3.digitaloceanspaces.com"
+    endpoint   = "https://terraform-crack-detection.nyc3.digitaloceanspaces.com"
     bucket     = "terraform-crack-detection"
     key        = "DO-cluster/terraform/terraform.tfstate"
     region     = "us-east-1"
