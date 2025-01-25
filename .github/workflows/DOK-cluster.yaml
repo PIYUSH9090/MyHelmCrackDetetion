@@ -1,4 +1,4 @@
-name: Terraform DigitalOcean K8s Cluster
+name: DigitalOcean K8s Cluster
 
 on:
   workflow_dispatch:
