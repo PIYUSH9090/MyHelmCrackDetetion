@@ -4,7 +4,7 @@ terraform {
         s3  =  "https://nyc3.digitaloceanspaces.com"
     }
     bucket     = "terraform-crack-detection"
-    key        = "DO-cluster/terraform"
+    key        = "DO-cluster/terraform.tfstate"
     access_key = "DO00VQ9J4UX4J4T3HKAY"
     region     = "us-east-1"
     secret_key = "Rj9MyRPCGo/WQfXkAb9UBkqiVa8SjaEt0X9gq+9fBWg"
