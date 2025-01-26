@@ -31,6 +31,19 @@ variable "digitalocean_token" {
   type        = string
   default     = "dop_v1_553665395661aad8241898d07115a933aa543c46dae7319613dae28cd36d4e98"
 }
+
+
+variable "AWS_ACCESS_KEY_ID" {
+  description = "DigitalOcean Spaces access key"
+  type        = string
+  default     = "DO00VQ9J4UX4J4T3HKAY"
+}
+
+variable "AWS_SECRET_ACCESS_KEY" {
+  description = "DigitalOcean Spaces secret key"
+  type        = string
+  default     = "Rj9MyRPCGo/WQfXkAb9UBkqiVa8SjaEt0X9gq+9fBWg"
+
 variable "cluster_name" {
   description = "Name of the Kubernetes cluster"
   default     = "crack-detection-cluster"
