@@ -1,5 +1,4 @@
 name: Terraform GKE Cluster Management with GCS Backend
-
 on:
     workflow_dispatch:
     inputs:
@@ -11,7 +10,6 @@ on:
         options:
           - apply
           - destroy
-
 env:
   TF_WORKING_DIR: ./terraform  # Adjust to your Terraform files location
 
