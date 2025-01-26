@@ -7,7 +7,7 @@ terraform {
   backend "gcs" {
     bucket = "concrete-detection-terraform-state"  # Replace with your GCS bucket name
     prefix = "gke-cluster/terraform/state"         # Folder structure in GCS bucket
-    location = "us-central1"                                # GCS bucket location
+    location = "us-central1-a"                                # GCS bucket location
   }
 }
 
