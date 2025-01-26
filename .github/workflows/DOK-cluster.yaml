@@ -39,7 +39,7 @@ jobs:
         terraform_version: 1.7.0
 
     - name: Initialize Terraform with Backend Configuration
-      run: terraform init -backend-config "bucket=terraform-crack-detection" -backend-config "key=DO-cluster/terraform"
+      run: terraform init -backend-config "bucket=terraform-crack-detection" -backend-config "key=DO-cluster/terraform.tfstate"
       working-directory: ${{ env.TF_WORKING_DIR }}
 
     - name: Terraform Validate
