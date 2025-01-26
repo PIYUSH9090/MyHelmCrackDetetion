@@ -5,7 +5,7 @@ terraform {
     }
     bucket     = "terraform-crack-detection"
     key        = "DO-cluster/terraform"
-    region     = "us-east-1"
+    region     = "nyc3"
     access_key = "DO00VQ9J4UX4J4T3HKAY"
     secret_key = "Rj9MyRPCGo/WQfXkAb9UBkqiVa8SjaEt0X9gq+9fBWg"
   }
