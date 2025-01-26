@@ -6,6 +6,7 @@ terraform {
     bucket     = "terraform-crack-detection"
     key        = "DO-cluster/terraform"
     access_key = "DO00VQ9J4UX4J4T3HKAY"
+    region     = "us-east-1"
     secret_key = "Rj9MyRPCGo/WQfXkAb9UBkqiVa8SjaEt0X9gq+9fBWg"
     skip_credentials_validation = true                       # Skip AWS-specific validation
     skip_requesting_account_id = true   
