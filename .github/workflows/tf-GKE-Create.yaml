@@ -1,23 +1,14 @@
-name: Terraform GKE Cluster Management with GCS Backend
+name: Terraform GKE Cluster Management
 
 on:
   workflow_dispatch:
-    inputs:
-      action:
-        description: "Choose an action: apply or destroy"
-        required: true
-        default: "apply"
-        type: choice
-        options:
-          - apply
-          - destroy
 
 env:
-  TF_WORKING_DIR: ./terraform
+  TF_WORKING_DIR: ./terraform  # Adjust to your Terraform files location
 
 jobs:
   terraform:
-    name: Manage GKE Cluster
+    name: Terraform
     runs-on: ubuntu-latest
 
     steps:
@@ -26,8 +17,6 @@ jobs:
 
     - name: Setup Terraform
       uses: hashicorp/setup-terraform@v2
-      with:
-        terraform_wrapper: false
 
     - name: Authenticate to Google Cloud
       uses: google-github-actions/auth@v1
@@ -42,24 +31,34 @@ jobs:
         export_default_credentials: true
 
     - name: Terraform Init
-      run: terraform init -input=false
+      run: terraform init
       working-directory: ${{ env.TF_WORKING_DIR }}
 
-    - name: Terraform Plan or Destroy
-      run: |
-        if [ "${{ github.event.inputs.action }}" == "apply" ]; then
-          terraform plan -out=tfplan
-        else
-          terraform plan -destroy -out=tfplan
-        fi
+    - name: Terraform Plan
+      run: terraform plan -out=tfplan
       working-directory: ${{ env.TF_WORKING_DIR }}
+      env:
+        TF_VAR_project_id: ${{ secrets.GCP_PROJECT_ID }}
+        TF_VAR_region: us-central1  # Adjust to your desired region
 
-    - name: Apply or Destroy
-      if: github.event.inputs.action == 'apply' || github.event.inputs.action == 'destroy'
+    - name: Upload Terraform Plan
+      uses: actions/upload-artifact@v3
+      with:
+        name: tfplan
+        path: ${{ env.TF_WORKING_DIR }}/tfplan
+
+    - name: Terraform Apply
+      if: github.event_name == 'workflow_dispatch'
       run: terraform apply -auto-approve tfplan
       working-directory: ${{ env.TF_WORKING_DIR }}
+      env:
+        TF_VAR_project_id: ${{ secrets.GCP_PROJECT_ID }}
+        TF_VAR_region: us-central1
 
-    - name: Cleanup Terraform Plan
-      if: github.event.inputs.action == 'apply' || github.event.inputs.action == 'destroy'
-      run: rm -f tfplan
+    - name: Terraform Destroy (Optional)
+      if: github.event.inputs.destroy == 'true'
+      run: terraform destroy -auto-approve
       working-directory: ${{ env.TF_WORKING_DIR }}
+      env:
+        TF_VAR_project_id: ${{ secrets.GCP_PROJECT_ID }}
+        TF_VAR_region: us-central1
