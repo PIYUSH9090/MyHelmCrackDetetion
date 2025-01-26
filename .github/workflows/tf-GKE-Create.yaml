@@ -1,4 +1,4 @@
-name: Terraform GKE Cluster Management
+name: Terraform GKE Cluster Management with GCS Backend
 
 on:
     workflow_dispatch:
