@@ -1,11 +1,17 @@
 terraform {
   backend "s3" {
-    endpoint   = "https://terraform-crack-detection.nyc3.digitaloceanspaces.com"
+    endpoints = {
+        s3  =  "https://nyc3.digitaloceanspaces.com"
+    }
     bucket     = "terraform-crack-detection"
-    key        = "DO-cluster/terraform/terraform.tfstate"
-    region     = "us-east-1"
-    access_key = "DO00VQ9J4UX4J4T3HKAY"
-    secret_key = "Rj9MyRPCGo/WQfXkAb9UBkqiVa8SjaEt0X9gq+9fBWg"
+    key        = "DO-cluster/terraform"
+    # Deactivate a few AWS-specific checks
+    skip_credentials_validation = true
+    skip_requesting_account_id  = true
+    skip_metadata_api_check     = true
+    skip_region_validation      = true
+    skip_s3_checksum            = true
+    region                      = "us-east-1"
   }
 
   required_providers {
