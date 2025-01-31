@@ -5,9 +5,9 @@ terraform {
     }
     bucket     = "terraform-crack-detection"
     key        = "DO-cluster/terraform.tfstate"
-    access_key = $ACCESS_KEY_ID
+    access_key = var.DO_bucket_access_key
     region     = "us-east-1"
-    secret_key = $SECRET_ACCESS_KEY
+    secret_key = var.DO_bucket_secret_key
     skip_credentials_validation = true
     skip_requesting_account_id = true
   }
@@ -24,11 +24,24 @@ provider "digitalocean" {
   token = var.digitalocean_token
 }
 
-variable "digitalocean_token" {
-  description = "DigitalOcean API token"
+variable "DO_bucket_access_key" {
+  description = "DO Bucket Access Key"
   type        = string
-  default     = $DIGITALOCEAN_ACCESS_TOKEN
+  sensitive   = true
 }
+
+variable "DO_bucket_secret_key" {
+  description = "DO Bucket Secret Key"
+  type        = string
+  sensitive   = true
+}
+
+variable "digitalocean_token" {
+  description = "DigitalOcean API Token"
+  type        = string
+  sensitive   = true
+}
+
 variable "cluster_name" {
   description = "Name of the Kubernetes cluster"
   default     = "crack-detection-cluster"
