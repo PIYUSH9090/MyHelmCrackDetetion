@@ -14,8 +14,7 @@ resource "google_container_cluster" "crack-detection-cluster" {
   name     = "crack-detection-cluster"
   location = "us-central1-a"
   initial_node_count = 2
-  deletion_protection = var.deletion_protection       # Ensure this is set to false
-
+  deletion_protection = var.deletion_protection
   network            = "default"
   subnetwork         = "default"
 
