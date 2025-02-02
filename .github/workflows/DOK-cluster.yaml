@@ -19,8 +19,8 @@ on:
 env:
   TF_WORKING_DIR: ./terraform
   TF_VAR_digitalocean_token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
-  TF_VAR_DO_bucket_access_key: ${{ secrets.ACCESS_KEY_ID }}
-  TF_VAR_DO_bucket_secret_key: ${{ secrets.SECRET_ACCESS_KEY }}
+  TF_VAR_access_key: ${{ secrets.ACCESS_KEY_ID }}
+  TF_VAR_secret_key: ${{ secrets.SECRET_ACCESS_KEY }}
 
 jobs:
   terraform:
