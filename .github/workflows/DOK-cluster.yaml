@@ -6,10 +6,10 @@ on:
       action:
         description: "Choose an action: create or destroy"
         required: true
-        default: "create"
+        default: "apply"
         type: choice
         options:
-          - create
+          - apply
           - destroy
       branch:
         description: "Branch to use for Terraform code"
@@ -47,12 +47,12 @@ jobs:
       working-directory: ${{ env.TF_WORKING_DIR }}
 
     - name: Terraform Plan
-      if: github.event.inputs.action == 'create'
+      if: github.event.inputs.action == 'apply'
       run: terraform plan
       working-directory: ${{ env.TF_WORKING_DIR }}
 
     - name: Terraform Apply
-      if: github.event.inputs.action == 'create'
+      if: github.event.inputs.action == 'apply'
       run: terraform apply -auto-approve
       working-directory: ${{ env.TF_WORKING_DIR }}
 
