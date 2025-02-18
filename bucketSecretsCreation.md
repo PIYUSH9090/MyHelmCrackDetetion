@@ -2,6 +2,7 @@
 
 - We've to create bucket for the storing of the terraform tf.state file so that we can delete the same k8s cluster by github action pipeline which k8s cluster created by pipeline.
 ![bucket](/docScreenshots/gcloudBucket.png)
+- The configuration of bucket setup is in main.tf file and github action workflow file.
 
 
 ## Github Action Secrets creation
