@@ -1,4 +1,4 @@
-Pointing a Domain to a New IP in Google Cloud DNS
+Pointing a Domain to a New IP in Google Cloud DNS [video_url](https://drive.google.com/file/d/1r4kNKKGeuwzQSgonVLGuGPev1a-HaChS/view?usp=sharing)
 
 If you're using Google Cloud DNS to manage your domain and need to update it to point to a new IP, follow these steps:
 1. Identify Your DNS Zone
