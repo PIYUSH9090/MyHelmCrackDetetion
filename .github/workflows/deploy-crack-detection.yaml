@@ -68,6 +68,7 @@ jobs:
         sleep 5
 
     - name: Retrieve LoadBalancer IPs
+      id: retrieve-ips
       run: |
         echo "ImageUpload service."
         ImageUploadIp=""
@@ -99,4 +100,6 @@ jobs:
         echo "::set-output name=imageUploadPort::$ImageUploadPort"
         echo "::set-output name=concreteImageGalleryIp::$concreteImageGalleryIp"
         echo "::set-output name=concreteImageGalleryPort::$concreteImageGalleryPort"
-
+    - name: Update DNS for Imagegallery Service
+      run: |
+        gcloud dns record-sets update concretecrackgallery.online --zone=concretecrackgallery --type=A --ttl=5 --rrdatas=${{ steps.retrieve-ips.outputs.concreteImageGalleryIp }}
