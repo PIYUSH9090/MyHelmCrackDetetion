@@ -101,5 +101,14 @@ jobs:
         echo "::set-output name=concreteImageGalleryIp::$concreteImageGalleryIp"
         echo "::set-output name=concreteImageGalleryPort::$concreteImageGalleryPort"
     - name: Update DNS for Imagegallery Service
+      env:
+        DOMAIN: ${{ secrets.DOMAIN }}
+        ZONE_ID: ${{ secrets.ZONE_ID }}
+        NEW_IP: "${{ steps.retrieve-ips.outputs.imageUploadIp }}"
+        RECORD_NAME: "www.$DOMAIN"
       run: |
-        gcloud dns record-sets update concretecrackgallery.online --zone=concretecrackgallery --type=A --ttl=5 --rrdatas=${{ steps.retrieve-ips.outputs.concreteImageGalleryIp }}
+        gcloud dns record-sets update "$RECORD_NAME" \
+          --zone="$ZONE_ID" \
+          --type=A \
+          --ttl=5 \
+          --rrdatas="$NEW_IP"
