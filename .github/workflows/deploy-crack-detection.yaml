@@ -102,8 +102,8 @@ jobs:
         echo "::set-output name=concreteImageGalleryPort::$concreteImageGalleryPort"
     - name: Update DNS for Imagegallery Service
       env:
-      #   DOMAIN: "www.concretecrackgallery.online"
-      #   ZONE_ID: "concretecrackgallery"
+        DOMAIN: "www.concretecrackgallery.online"
+        ZONE_ID: "concretecrackgallery"
         NEW_IP: "${{ steps.retrieve-ips.outputs.imageUploadIp }}"
       run: |
         gcloud dns record-sets update "$DOMAIN" \
