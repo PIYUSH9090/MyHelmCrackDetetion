@@ -61,7 +61,6 @@ jobs:
     #     sleep 5
 
     - name: Retrieve LoadBalancer IPs
-      id: retrieve-ips
       run: |
         echo "ImageUpload service."
         ImageUploadIp=""
@@ -91,7 +90,7 @@ jobs:
         echo "Retrieved IP: $IP"
         echo "concreteImageGalleryIp=$IP" >> $GITHUB_ENV
     - name: Output IPs as Job Output (Optional)
-      id: lb-ips
+      id: retrieve-ips
       run: |
         echo "::set-output name=imageUploadIp::$ImageUploadIp"
         echo "::set-output name=imageUploadPort::$ImageUploadPort"
