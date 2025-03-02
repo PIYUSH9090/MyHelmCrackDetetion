@@ -95,10 +95,9 @@ jobs:
     - name: Update DNS Records
       env:
         DIGITALOCEAN_TOKEN: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
-        DOMAIN: "www.concretecrackgallery.in"
+        DOMAIN: "concretecrackgallery.in"
         TTL: 300  # Time-To-Live in seconds
         NEW_IP: "${{ steps.retrieve-ips.outputs.concreteImageGalleryIp }}"
-        RECORD_NAME: "www.$DOMAIN"
       run: |
         doctl compute domain records create "$DOMAIN" \
           --record-type=A \
