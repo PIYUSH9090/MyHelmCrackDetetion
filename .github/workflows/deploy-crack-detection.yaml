@@ -96,9 +96,11 @@ jobs:
       env:
         DIGITALOCEAN_TOKEN: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
         DOMAIN: "concretecrackgallery.in"
-        TTL: 300  # Time-To-Live in seconds
+        TTL: 30  # Time-To-Live in seconds
         NEW_IP: "${{ steps.retrieve-ips.outputs.concreteImageGalleryIp }}"
       run: |
+        echo "DOMAIN: $DOMAIN"
+        echo "NEW_IP: $NEW_IP"
         doctl compute domain records create "$DOMAIN" \
           --record-type=A \
           --record-name="www" \
