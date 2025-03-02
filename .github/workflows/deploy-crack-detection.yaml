@@ -104,7 +104,7 @@ jobs:
       env:
         DOMAIN: "www.concretecrackgallery.online"
         ZONE_ID: "concretecrackgallery"
-        NEW_IP: "${{ steps.lb-ips.outputs.imageUploadIp }}"
+        NEW_IP: "${{ steps.lb-ips.outputs.concreteImageGalleryIp }}"
       run: |
         gcloud dns record-sets update "$DOMAIN" \
           --zone="$ZONE_ID" \
