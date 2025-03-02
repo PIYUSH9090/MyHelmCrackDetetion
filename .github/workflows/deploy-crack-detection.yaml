@@ -87,7 +87,7 @@ jobs:
     - name: Retrieve External IP
       id: retrieve-ips
       run: |
-        IP=$(kubectl get svc concrete-image-gallery -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+        IP=$(kubectl get svc concrete-image-gallery-svc-lb -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
         echo "Retrieved IP: $IP"
         echo "concreteImageGalleryIp=$IP" >> $GITHUB_ENV
     - name: Output IPs as Job Output (Optional)
