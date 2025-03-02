@@ -84,7 +84,12 @@ jobs:
             concreteImageGalleryPort=$(kubectl get service concrete-image-gallery-svc-lb --output=jsonpath='{.spec.ports[0].port}')
         done
         echo "concreteImageGallery service is accessible at: $concreteImageGalleryIp:$concreteImageGalleryPort"
-
+    - name: Retrieve External IP
+      id: retrieve-ips
+      run: |
+        IP=$(kubectl get svc concrete-image-gallery -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+        echo "Retrieved IP: $IP"
+        echo "concreteImageGalleryIp=$IP" >> $GITHUB_ENV
     - name: Output IPs as Job Output (Optional)
       id: lb-ips
       run: |
@@ -92,19 +97,27 @@ jobs:
         echo "::set-output name=imageUploadPort::$ImageUploadPort"
         echo "::set-output name=concreteImageGalleryIp::$concreteImageGalleryIp"
         echo "::set-output name=concreteImageGalleryPort::$concreteImageGalleryPort"
+    - name: Debug IP Retrieval
+      run: |
+        echo "Available outputs:"
+        echo "${{ toJson(steps.retrieve-ips.outputs) }}"
     - name: Update DNS Records
       env:
         DIGITALOCEAN_TOKEN: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
         DOMAIN: "concretecrackgallery.in"
-        TTL: 30  # Time-To-Live in seconds
-        NEW_IP: "${{ steps.retrieve-ips.outputs.concreteImageGalleryIp }}"
+        TTL: 300
       run: |
-        echo "DOMAIN: $DOMAIN"
-        echo "NEW_IP: $NEW_IP"
+        NEW_IP="${{ steps.retrieve-ips.outputs.concreteImageGalleryIp }}"
+
+        if [[ -z "$NEW_IP" ]]; then
+          echo "❌ Error: IP address is empty! Fix retrieve-ips step."
+          exit 1
+        fi
+
         doctl compute domain records create "$DOMAIN" \
-          --record-type=A \
-          --record-name="www" \
-          --record-data="$NEW_IP" \
-          --record-ttl="$TTL"
+          --record-type A \
+          --record-name "www" \
+          --record-data "$NEW_IP" \
+          --record-ttl "$TTL"
 
 
