@@ -73,12 +73,15 @@ jobs:
         echo "ImageUpload service."
         ImageUploadIp=""
         ImageUploadPort=""
-        while [ -z $ImageUploadIp ]; do
+        while [ -z "$ImageUploadIp" ]; do
             sleep 5
             ImageUploadIp=$(kubectl get service image-upload-svc-lb --output=jsonpath='{.status.loadBalancer.ingress[0].ip}')
             ImageUploadPort=$(kubectl get service image-upload-svc-lb --output=jsonpath='{.spec.ports[0].port}')
         done
         echo "ImageUpload service is accessible at: $ImageUploadIp:$ImageUploadPort"
+
+        echo "IMAGE_UPLOAD_IP=$ImageUploadIp" >> $GITHUB_ENV
+        echo "IMAGE_UPLOAD_PORT=$ImageUploadPort" >> $GITHUB_ENV
 
         echo "*"
         echo "*"
@@ -86,25 +89,21 @@ jobs:
         echo "concreteImageGallery service."
         concreteImageGalleryIp=""
         concreteImageGalleryPort=""
-        while [ -z $concreteImageGalleryIp ]; do
+        while [ -z "$concreteImageGalleryIp" ]; do
             sleep 3
             concreteImageGalleryIp=$(kubectl get service concrete-image-gallery-svc-lb --output=jsonpath='{.status.loadBalancer.ingress[0].ip}')
             concreteImageGalleryPort=$(kubectl get service concrete-image-gallery-svc-lb --output=jsonpath='{.spec.ports[0].port}')
         done
         echo "concreteImageGallery service is accessible at: $concreteImageGalleryIp:$concreteImageGalleryPort"
 
-    - name: Output IPs as Job Output (Optional)
-      id: lb-ips
-      run: |
-        echo "::set-output name=imageUploadIp::$ImageUploadIp"
-        echo "::set-output name=imageUploadPort::$ImageUploadPort"
-        echo "::set-output name=concreteImageGalleryIp::$concreteImageGalleryIp"
-        echo "::set-output name=concreteImageGalleryPort::$concreteImageGalleryPort"
+        echo "CONCRETE_IMAGE_GALLERY_IP=$concreteImageGalleryIp" >> $GITHUB_ENV
+        echo "CONCRETE_IMAGE_GALLERY_PORT=$concreteImageGalleryPort" >> $GITHUB_ENV
+
     - name: Update DNS for Imagegallery Service
       env:
         DOMAIN: "www.concretecrackgallery.online"
         ZONE_ID: "concretecrackgallery"
-        NEW_IP: "${{ steps.retrieve-ips.outputs.concreteImageGalleryIp }}"
+        NEW_IP: "${{ env.CONCRETE_IMAGE_GALLERY_IP }}"
       run: |
         gcloud dns record-sets update "$DOMAIN" \
           --zone="$ZONE_ID" \
