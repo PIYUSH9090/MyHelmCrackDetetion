@@ -66,7 +66,7 @@ variable "node_size" {
 resource "digitalocean_kubernetes_cluster" "crack-detection-cluster" {
   name    = var.cluster_name
   region  = var.region
-  version = "1.31.1-do.5"
+  version = "1.31.5-do.0"
 
   node_pool {
     name       = "default-pool"
