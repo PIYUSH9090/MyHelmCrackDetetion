@@ -110,15 +110,8 @@ jobs:
           echo "❌ Error: IP address is empty! Fix retrieve-ips step."
           exit 1
         fi
-
-        echo "📌 Setting A record for root domain..."
-        doctl compute domain records create "$DOMAIN" \
-          --record-type A \
-          --record-name "@" \
-          --record-data "$NEW_IP" \
-          --record-ttl "$TTL"
-
-        echo "📌 Setting A record for www..."
+        
+        echo "📌 Setting A record for www.concretecrackgallery.in"
         doctl compute domain records create "$DOMAIN" \
           --record-type A \
           --record-name "www" \
