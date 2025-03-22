@@ -1,12 +1,12 @@
-name: deploy crack detection 
+name: GKE-deploy crack detection 
 
 # Triggered manually from the GitHub Actions tab
 on:
   workflow_dispatch:
 
 jobs:
-  deploy-concrete-detection:
-    name: deploy-concrete-detection
+  GKE-deploy-concrete-detection:
+    name: GKE-deploy-concrete-detection
     runs-on: ubuntu-latest
 
     steps:
