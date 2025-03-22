@@ -1,12 +1,12 @@
-name: deploy crack detection
+name: DOK-deploy crack detection
 
 # Triggered manually from the GitHub Actions tab
 on:
   workflow_dispatch:
 
 jobs:
-  deploy-concrete-detection:
-    name: deploy-concrete-detection
+  DOK-deploy-concrete-detection:
+    name: DOK-deploy-concrete-detection
     runs-on: ubuntu-latest
 
     steps:
