@@ -105,19 +105,37 @@ jobs:
         TTL: 300
       run: |
         NEW_IP="${{ steps.retrieve-ips.outputs.concreteImageGalleryIp }}"
-
         if [[ -z "$NEW_IP" ]]; then
           echo "❌ Error: IP address is empty! Fix retrieve-ips step."
           exit 1
         fi
         
-        echo "📌 Setting A record for www.concretecrackgallery.in"
-        doctl compute domain records create "$DOMAIN" \
-          --record-type A \
-          --record-name "www" \
-          --record-data "$NEW_IP" \
-          --record-ttl "$TTL"
-
-        echo "✅ DNS Records Updated!"
+        echo "🔍 Fetching existing A record for www.$DOMAIN..."
+        RECORD_INFO=$(doctl compute domain records list "$DOMAIN" --format ID,Type,Name,Data | awk '$2=="A" && $3=="www" {print $1, $4}')
+        
+        if [[ -n "$RECORD_INFO" ]]; then
+          RECORD_ID=$(echo "$RECORD_INFO" | awk '{print $1}')
+          CURRENT_IP=$(echo "$RECORD_INFO" | awk '{print $2}')
+          
+          if [[ "$CURRENT_IP" == "$NEW_IP" ]]; then
+            echo "✅ The existing A record already points to $NEW_IP. No update needed."
+          else
+            echo "🔄 Updating existing A record (ID: $RECORD_ID) for www.$DOMAIN..."
+            doctl compute domain records update "$DOMAIN" "$RECORD_ID" \
+              --record-type A \
+              --record-name "www" \
+              --record-data "$NEW_IP" \
+              --record-ttl "$TTL"
+            echo "✅ A record updated!"
+          fi
+        else
+          echo "📌 No existing A record found. Creating a new one..."
+          doctl compute domain records create "$DOMAIN" \
+            --record-type A \
+            --record-name "www" \
+            --record-data "$NEW_IP" \
+            --record-ttl "$TTL"
+          echo "✅ A record created!"
+        fi
 
 
