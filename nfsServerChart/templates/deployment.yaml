@@ -29,6 +29,5 @@ spec:
             name: mypvc
       volumes:
         - name: mypvc
-          gcePersistentDisk:
-            pdName: concrete-gce-nfs-disk
-            fsType: ext4
+          persistentVolumeClaim:
+          claimName: mypvc

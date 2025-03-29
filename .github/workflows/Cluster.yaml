@@ -1,0 +1,96 @@
+name: Kubernetes Cluster Provisioning
+
+on:
+  workflow_dispatch:
+    inputs:
+      provider:
+        description: "Choose cloud provider (gcp/digitalocean/both)"
+        required: true
+        default: "both"
+        type: choice
+        options:
+          - gcp
+          - digitalocean
+          - both
+      action:
+        description: "Choose an action: apply or destroy"
+        required: true
+        default: "apply"
+        type: choice
+        options:
+          - apply
+          - destroy
+
+env:
+  TF_GCP_DIR: ./terraform/gcp
+  TF_DO_DIR: ./terraform/digitalocean
+
+jobs:
+  provision-cluster:
+    name: Provision Kubernetes Cluster
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        provider: ["gcp", "digitalocean"]
+      fail-fast: false
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.7.0
+
+      ## ====== DigitalOcean Authentication & Setup ====== ##
+      - name: Authenticate with DigitalOcean
+        if: matrix.provider == 'digitalocean' || inputs.provider == 'both'
+        run: |
+          export DIGITALOCEAN_ACCESS_TOKEN=${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+
+      - name: Terraform Init for DigitalOcean
+        if: matrix.provider == 'digitalocean' || inputs.provider == 'both'
+        run: terraform init -backend-config "bucket=terraform-crack-detection" -backend-config "key=DO-cluster/terraform.tfstate" -backend-config "access_key=${{ secrets.ACCESS_KEY_ID }}" -backend-config "secret_key=${{ secrets.SECRET_ACCESS_KEY }}"
+        working-directory: ${{ env.TF_DO_DIR }}
+
+      ## ====== GCP Authentication & Setup ====== ##
+      - name: Authenticate to Google Cloud
+        if: matrix.provider == 'gcp' || inputs.provider == 'both'
+        uses: google-github-actions/auth@v1
+        with:
+          credentials_json: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+
+      - name: Setup Google Cloud SDK
+        if: matrix.provider == 'gcp' || inputs.provider == 'both'
+        uses: google-github-actions/setup-gcloud@v1
+        with:
+          project_id: ${{ secrets.GCP_PROJECT_ID }}
+          service_account_key: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+          export_default_credentials: true
+
+      - name: Terraform Init for GCP
+        if: matrix.provider == 'gcp' || inputs.provider == 'both'
+        run: terraform init -input=false
+        working-directory: ${{ env.TF_GCP_DIR }}
+
+      ## ====== Terraform Plan & Apply ====== ##
+      - name: Terraform Validate
+        run: terraform validate
+        working-directory: ${{ matrix.provider == 'gcp' && env.TF_GCP_DIR || env.TF_DO_DIR }}
+
+      - name: Terraform Plan
+        run: |
+          if [ "${{ github.event.inputs.action }}" == "apply" ]; then
+            terraform plan -out=tfplan
+          else
+            terraform plan -destroy -out=tfplan
+          fi
+        working-directory: ${{ matrix.provider == 'gcp' && env.TF_GCP_DIR || env.TF_DO_DIR }}
+
+      - name: Apply or Destroy Cluster
+        run: terraform apply -auto-approve tfplan
+        working-directory: ${{ matrix.provider == 'gcp' && env.TF_GCP_DIR || env.TF_DO_DIR }}
+
+      - name: Cleanup Terraform Plan
+        run: rm -f tfplan
+        working-directory: ${{ matrix.provider == 'gcp' && env.TF_GCP_DIR || env.TF_DO_DIR }}
