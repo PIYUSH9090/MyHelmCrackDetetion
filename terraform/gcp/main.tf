@@ -34,13 +34,6 @@ data "google_container_cluster" "crack-detection-cluster" {
   location = google_container_cluster.crack-detection-cluster.location
 }
 
-resource "google_compute_disk" "concrete-gce-nfs-disk" {
-  name  = "concrete-gce-nfs-disk"
-  size  = 20
-  type  = "pd-standard"
-  zone  = "us-central1-a"
-}
-
 # Output for the cluster name
 output "cluster_name" {
   value = google_container_cluster.crack-detection-cluster.name
