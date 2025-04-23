@@ -1,33 +1,94 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: nfs-server-depl
+  name: concrete-image-gallery-depl
 spec:
-  replicas: 1
   selector:
     matchLabels:
-      role: nfs-server
+      app: concrete-image-gallery-pod
+  replicas: 1
   template:
     metadata:
       labels:
-        role: nfs-server
+        app: concrete-image-gallery-pod
     spec:
-      containers:
-      - name: nfs-server
-        image: gcr.io/google_containers/volume-nfs:0.8
-        ports:
-          - name: nfs
-            containerPort: 2049
-          - name: mountd
-            containerPort: 20048
-          - name: rpcbind
-            containerPort: 111
-        securityContext:
-          privileged: true
-        volumeMounts:
-          - mountPath: /exports
-            name: mypvc
       volumes:
-        - name: mypvc
+        - name: concrete-images-pv-nfs
           persistentVolumeClaim:
-          claimName: mypvc
+            claimName: concrete-images-pvc-nfs
+        - name: certs
+          emptyDir: {}
+        - name: nginx-conf
+          configMap:
+            name: nginx-conf
+      containers:
+        - name: nginx
+          image: nginx:latest
+          ports:
+            - containerPort: 80
+            - containerPort: 443
+          volumeMounts:
+            - name: certs
+              mountPath: /etc/letsencrypt
+            - name: nginx-conf
+              mountPath: /etc/nginx/conf.d
+        - name: certbot
+          image: certbot/certbot
+          args:
+            [
+              "certonly",
+              "--standalone",
+              "--preferred-challenges=http",
+              "--email", "your-email@example.com",
+              "--agree-tos",
+              "--no-eff-email",
+              "-d", "your-domain.com"
+            ]
+          volumeMounts:
+            - name: certs
+              mountPath: /etc/letsencrypt
+        - name: concrete-image-gallery-pod
+          image: "{{ .Values.global.concreteGalleryImage }}"
+          imagePullPolicy: Always
+          volumeMounts:
+            - mountPath: "/app/uploads/images"
+              name: concrete-images-pv-nfs
+          ports:
+            - containerPort: 8080  # changed to avoid conflict with NGINX
+
+
+
+
+# apiVersion: apps/v1
+# kind: Deployment
+# metadata:
+#   name: nfs-server-depl
+# spec:
+#   replicas: 1
+#   selector:
+#     matchLabels:
+#       role: nfs-server
+#   template:
+#     metadata:
+#       labels:
+#         role: nfs-server
+#     spec:
+#       containers:
+#       - name: nfs-server
+#         image: gcr.io/google_containers/volume-nfs:0.8
+#         ports:
+#           - name: nfs
+#             containerPort: 2049
+#           - name: mountd
+#             containerPort: 20048
+#           - name: rpcbind
+#             containerPort: 111
+#         securityContext:
+#           privileged: true
+#         volumeMounts:
+#           - mountPath: /exports
+#             name: mypvc
+#       volumes:
+#         - name: mypvc
+#           persistentVolumeClaim:
+#           claimName: mypvc
