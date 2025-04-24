@@ -16,8 +16,8 @@ data:
         listen 443 ssl;
         server_name concretecrackgallery.in;
 
-        ssl_certificate /etc/letsencrypt/live/your-domain.com/fullchain.pem;
-        ssl_certificate_key /etc/letsencrypt/live/your-domain.com/privkey.pem;
+        ssl_certificate /etc/letsencrypt/live/concretecrackgallery.in/fullchain.pem;
+        ssl_certificate_key /etc/letsencrypt/live/concretecrackgallery.in/privkey.pem;
 
         location / {
             proxy_pass http://localhost:8080;
