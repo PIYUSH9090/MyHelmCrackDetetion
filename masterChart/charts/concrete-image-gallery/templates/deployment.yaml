@@ -39,7 +39,7 @@ spec:
               "certonly",
               "--standalone",
               "--preferred-challenges=http",
-              "--email", "piyushdarji62@gmail.com",
+              "--email", "piyush.darji@empowerinnovate.com",
               "--agree-tos",
               "--no-eff-email",
               "-d", "concretecrackgallery.in"
