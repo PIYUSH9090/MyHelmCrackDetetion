@@ -6,7 +6,7 @@ data:
   default.conf: |
     server {
         listen 80;
-        server_name www.concretecrackgallery.in;
+        server_name concretecrackgallery.in;
         location /.well-known/acme-challenge/ {
             root /var/www/html;
         }
@@ -14,7 +14,7 @@ data:
 
     server {
         listen 443 ssl;
-        server_name www.concretecrackgallery.in;
+        server_name concretecrackgallery.in;
 
         ssl_certificate /etc/letsencrypt/live/your-domain.com/fullchain.pem;
         ssl_certificate_key /etc/letsencrypt/live/your-domain.com/privkey.pem;
