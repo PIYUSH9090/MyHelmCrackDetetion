@@ -16,37 +16,7 @@ spec:
         - name: concrete-images-pv-nfs
           persistentVolumeClaim:
             claimName: concrete-images-pvc-nfs
-        - name: certs
-          emptyDir: {}
-        - name: nginx-conf
-          configMap:
-            name: nginx-conf
       containers:
-        - name: nginx
-          image: nginx:latest
-          ports:
-            - containerPort: 80
-            - containerPort: 443
-          volumeMounts:
-            - name: certs
-              mountPath: /etc/letsencrypt
-            - name: nginx-conf
-              mountPath: /etc/nginx/conf.d
-        - name: certbot
-          image: certbot/certbot
-          args:
-            [
-              "certonly",
-              "--standalone",
-              "--preferred-challenges=http",
-              "--email", "piyush.darji@empowerinnovate.com",
-              "--agree-tos",
-              "--no-eff-email",
-              "-d", "concretecrackgallery.in"
-            ]
-          volumeMounts:
-            - name: certs
-              mountPath: /etc/letsencrypt
         - name: concrete-image-gallery-pod
           image: "{{ .Values.global.concreteGalleryImage }}"
           imagePullPolicy: Always
@@ -54,33 +24,4 @@ spec:
             - mountPath: "/app/uploads/images"
               name: concrete-images-pv-nfs
           ports:
-            - containerPort: 8080  # changed to avoid conflict with NGINX
-
-
-# apiVersion: apps/v1
-# kind: Deployment
-# metadata:
-#   name: concrete-image-gallery-depl
-# spec:
-#   selector:
-#     matchLabels:
-#       app: concrete-image-gallery-pod
-#   replicas: 1
-#   template:
-#     metadata:
-#       labels:
-#         app: concrete-image-gallery-pod
-#     spec:
-#       volumes:
-#         - name: concrete-images-pv-nfs
-#           persistentVolumeClaim:
-#             claimName: concrete-images-pvc-nfs
-#       containers:
-#         - name: concrete-image-gallery-pod
-#           image: "{{ .Values.global.concreteGalleryImage }}"
-#           imagePullPolicy: Always
-#           volumeMounts:
-#             - mountPath: "/app/uploads/images"
-#               name: concrete-images-pv-nfs
-#           ports:
-#           - containerPort: 80
+          - containerPort: 80
