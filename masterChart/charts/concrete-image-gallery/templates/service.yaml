@@ -6,8 +6,7 @@ spec:
   selector:
     app: concrete-image-gallery-pod
   ports:
-    - name: https
-      protocol: TCP
-      port: 443
-      targetPort: 443
-  type: LoadBalancer
+    - name: http
+      port: 80
+      targetPort: 80
+  type: ClusterIP
