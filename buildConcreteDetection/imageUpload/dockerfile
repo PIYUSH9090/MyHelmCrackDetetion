@@ -23,7 +23,7 @@ RUN pwd
 RUN ls -lrt	
 
 # port of expose is 80
-EXPOSE 80
+EXPOSE 8080
 
 # run the node app
 CMD ["pm2-runtime", "server.js"]
