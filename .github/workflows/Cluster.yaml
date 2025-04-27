@@ -125,5 +125,67 @@ jobs:
         with:
           terraform_version: 1.7.0
 
-      # Repeat the same logic as above, but using matrix.provider
-      # You can refactor above steps using a shared composite action if needed
+      - name: Set working directory
+        id: setdir
+        run: |
+          if [[ "${{ matrix.provider }}" == "gcp" ]]; then
+            echo "dir=${{ env.TF_GCP_DIR }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "dir=${{ env.TF_DO_DIR }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      # ==== Conditional Authentication and Init ====
+      - name: Authenticate to GCP
+        if: ${{ matrix.provider == 'gcp' }}
+        uses: google-github-actions/auth@v1
+        with:
+          credentials_json: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+
+      - name: Setup GCloud SDK
+        if: ${{ matrix.provider == 'gcp' }}
+        uses: google-github-actions/setup-gcloud@v1
+        with:
+          project_id: ${{ secrets.GCP_PROJECT_ID }}
+          service_account_key: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+          export_default_credentials: true
+
+      - name: Init Terraform for GCP
+        if: ${{ matrix.provider == 'gcp' }}
+        run: terraform init -input=false
+        working-directory: ${{ env.TF_GCP_DIR }}
+
+      - name: Authenticate with DigitalOcean
+        if: ${{ matrix.provider == 'digitalocean' }}
+        run: export DIGITALOCEAN_ACCESS_TOKEN=${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+
+      - name: Init Terraform for DigitalOcean
+        if: ${{ matrix.provider == 'digitalocean' }}
+        run: |
+          terraform init \
+            -backend-config="bucket=terraform-crack-detection" \
+            -backend-config="key=DO-cluster/terraform.tfstate" \
+            -backend-config="access_key=${{ env.TF_VAR_DO_bucket_access_key }}" \
+            -backend-config="secret_key=${{ env.TF_VAR_DO_bucket_secret_key }}"
+        working-directory: ${{ env.TF_DO_DIR }}
+
+      # ==== Terraform Plan/Apply ====
+      - name: Terraform Validate
+        run: terraform validate
+        working-directory: ${{ steps.setdir.outputs.dir }}
+
+      - name: Terraform Plan
+        run: |
+          if [ "${{ github.event.inputs.action }}" == "apply" ]; then
+            terraform plan -out=tfplan
+          else
+            terraform plan -destroy -out=tfplan
+          fi
+        working-directory: ${{ steps.setdir.outputs.dir }}
+
+      - name: Terraform Apply
+        run: terraform apply -auto-approve tfplan
+        working-directory: ${{ steps.setdir.outputs.dir }}
+
+      - name: Cleanup tfplan
+        run: rm -f tfplan
+        working-directory: ${{ steps.setdir.outputs.dir }}
