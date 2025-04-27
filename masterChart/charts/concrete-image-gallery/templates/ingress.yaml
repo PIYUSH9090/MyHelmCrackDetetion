@@ -3,8 +3,9 @@ kind: Ingress
 metadata:
   name: concrete-gallery-ingress
   annotations:
-    kubernetes.io/ingress.class: "gce" # Use GKE default Ingress
+    kubernetes.io/ingress.class: "gce"
     networking.gke.io/managed-certificates: concrete-gallery-cert
+    kubernetes.io/ingress.global-static-ip-name: "concrete-gallery-ip" 
 spec:
   rules:
     - host: concretecrackgallery.online
