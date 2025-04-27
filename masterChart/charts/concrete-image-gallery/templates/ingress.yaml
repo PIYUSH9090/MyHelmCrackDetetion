@@ -1,0 +1,22 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: concrete-gallery-ingress
+  annotations:
+    kubernetes.io/ingress.class: "gce" # Use GKE default Ingress
+    networking.gke.io/managed-certificates: concrete-gallery-cert
+spec:
+  rules:
+    - host: concretecrackgallery.online
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: concrete-image-gallery-svc-lb
+                port:
+                  number: 8082
+  tls:
+    - hosts:
+        - concretecrackgallery.online
