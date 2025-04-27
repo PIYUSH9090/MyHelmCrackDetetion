@@ -18,6 +18,3 @@ spec:
                 name: concrete-image-gallery-svc-lb
                 port:
                   number: 8082
-  tls:
-    - hosts:
-        - concretecrackgallery.online
