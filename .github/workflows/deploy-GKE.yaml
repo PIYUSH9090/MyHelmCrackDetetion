@@ -60,11 +60,11 @@ jobs:
 
     - name: Deploy Application using Helm
       run: |
-        helm install nfs-server ./nfsServerChart
+        helm upgrade --install nfs-server ./nfsServerChart
         sleep 3
         python3 populateCIP.py
         sleep 3
-        helm install master-chart ./masterChart
+        helm upgrade --install master-chart ./masterChart
         sleep 5
 
     - name: Retrieve LoadBalancer IPs
