@@ -18,3 +18,17 @@ spec:
                 name: concrete-image-gallery-svc-lb
                 port:
                   number: 8082
+          - path: /upload
+            pathType: Prefix
+            backend:
+              service:
+                name: image-upload-svc-lb
+                port:
+                  number: 8080
+          - path: /uploaded
+            pathType: Prefix
+            backend:
+              service:
+                name: image-upload-svc-lb
+                port:
+                  number: 8080
