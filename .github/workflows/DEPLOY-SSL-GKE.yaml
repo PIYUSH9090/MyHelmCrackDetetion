@@ -66,47 +66,27 @@ jobs:
         sleep 3
         helm upgrade --install master-chart ./masterChart
         sleep 5
-
-    - name: Retrieve LoadBalancer IPs
-      id: retrieve-ips
+        
+    # Step 5: Display domain and IP information
+    - name: Display Domain Information
       run: |
-        echo "ImageUpload service."
-        ImageUploadIp=""
-        ImageUploadPort=""
-        while [ -z "$ImageUploadIp" ]; do
-            sleep 5
-            ImageUploadIp=$(kubectl get service image-upload-svc-lb --output=jsonpath='{.status.loadBalancer.ingress[0].ip}')
-            ImageUploadPort=$(kubectl get service image-upload-svc-lb --output=jsonpath='{.spec.ports[0].port}')
-        done
-        echo "ImageUpload service is accessible at: $ImageUploadIp:$ImageUploadPort"
-
-        echo "IMAGE_UPLOAD_IP=$ImageUploadIp" >> $GITHUB_ENV
-        echo "IMAGE_UPLOAD_PORT=$ImageUploadPort" >> $GITHUB_ENV
-
-        echo "*"
-        echo "*"
-
-        # echo "concreteImageGallery service."
-        # concreteImageGalleryIp=""
-        # concreteImageGalleryPort=""
-        # while [ -z "$concreteImageGalleryIp" ]; do
-        #     sleep 3
-        #     concreteImageGalleryIp=$(kubectl get service concrete-image-gallery-svc-lb --output=jsonpath='{.status.loadBalancer.ingress[0].ip}')
-        #     concreteImageGalleryPort=$(kubectl get service concrete-image-gallery-svc-lb --output=jsonpath='{.spec.ports[0].port}')
-        # done
-        # echo "concreteImageGallery service is accessible at: $concreteImageGalleryIp:$concreteImageGalleryPort"
-
-        # echo "CONCRETE_IMAGE_GALLERY_IP=$concreteImageGalleryIp" >> $GITHUB_ENV
-        # echo "CONCRETE_IMAGE_GALLERY_PORT=$concreteImageGalleryPort" >> $GITHUB_ENV
-
-    # - name: Update DNS for Imagegallery Service
-    #   env:
-    #     DOMAIN: "www.concretecrackgallery.online"
-    #     ZONE_ID: "concretecrackgallery"
-    #     NEW_IP: "${{ env.CONCRETE_IMAGE_GALLERY_IP }}"
-    #   run: |
-    #     gcloud dns record-sets update "$DOMAIN" \
-    #       --zone="$ZONE_ID" \
-    #       --type=A \
-    #       --ttl=5 \
-    #       --rrdatas="$NEW_IP"
+        echo "========== DOMAIN CONFIGURATION INFORMATION =========="
+        echo "Domain: concretecrackgallery.online"
+        echo "=================================================="
+        echo "Getting External IP Address..."
+        EXTERNAL_IP=$(kubectl get ingress concrete-gallery-ingress -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+        echo "External IP: $EXTERNAL_IP"
+        echo "=================================================="
+        echo "INSTRUCTIONS:"
+        echo "1. Configure your DNS provider to point 'concretecrackgallery.online' to IP: $EXTERNAL_IP"
+        echo "2. Create an A record with:"
+        echo "   - Name: @ or concretecrackgallery.online"
+        echo "   - Value: $EXTERNAL_IP"
+        echo "   - TTL: 300 (or as preferred)"
+        echo "3. Wait for DNS propagation (may take up to 24-48 hours)"
+        echo "4. Test the domain by visiting: https://concretecrackgallery.online"
+        echo "=================================================="
+        echo "Application URLs:"
+        echo "- Gallery: https://concretecrackgallery.online"
+        echo "- Upload: https://concretecrackgallery.online/upload"
+        echo "=================================================="
