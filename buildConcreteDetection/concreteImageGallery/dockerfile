@@ -22,7 +22,7 @@ RUN pwd
 # it will show us all the read-write permission and access
 RUN ls -lrt	
 
-# port of expose is 80
+# port of expose is 8082 - we can change it to any port but not 80 because it is already used by ingress
 EXPOSE 8082
 
 # run the node app

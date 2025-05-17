@@ -17,5 +17,5 @@ RUN pip install -r requirements.txt
 # Then data will cpoied from current to app directory
 COPY . /app
 
-# It will run the python program on this server($PORT)
+# It will run the python program on this server($PORT) - we can change it to any port but not 80 because it is already used by ingress
 CMD python crackDetection.py runserver 0.0.0.0:8081
