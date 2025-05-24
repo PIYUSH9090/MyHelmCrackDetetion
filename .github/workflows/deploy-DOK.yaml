@@ -3,6 +3,15 @@ name: DOK-deploy crack detection
 # Triggered manually from the GitHub Actions tab
 on:
   workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch to deploy'
+        required: true
+        default: 'master'
+        type: choice
+        options:
+          - master
+          - DO-SSL
 
 jobs:
   DOK-deploy-concrete-detection:
@@ -12,6 +21,8 @@ jobs:
     steps:
     - name: Checkout code
       uses: actions/checkout@v3
+      with:
+        ref: ${{ github.event.inputs.branch }}
 
     - name: Log in to DockerHub
       uses: docker/login-action@v3
@@ -51,6 +62,26 @@ jobs:
       run: |
         curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
 
+    # Install NGINX Ingress Controller if on DO-SSL branch
+    - name: Install NGINX Ingress Controller
+      if: github.event.inputs.branch == 'DO-SSL'
+      run: |
+        helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
+        helm repo update
+        helm install ingress-nginx ingress-nginx/ingress-nginx
+
+    # Install cert-manager if on DO-SSL branch
+    - name: Install cert-manager
+      if: github.event.inputs.branch == 'DO-SSL'
+      run: |
+        helm repo add jetstack https://charts.jetstack.io
+        helm repo update
+        helm install cert-manager jetstack/cert-manager \
+          --namespace cert-manager \
+          --create-namespace \
+          --version v1.12.0 \
+          --set installCRDs=true
+
     - name: Deploy Application using Helm
       run: |
         helm upgrade --install nfs-server ./nfsServerChart
@@ -59,6 +90,12 @@ jobs:
         sleep 3
         helm upgrade --install master-chart ./masterChart
         sleep 5
+
+    # Wait for cert-manager to be ready if on DO-SSL branch
+    - name: Wait for cert-manager
+      if: github.event.inputs.branch == 'DO-SSL'
+      run: |
+        kubectl wait --for=condition=ready pod -l app.kubernetes.io/instance=cert-manager -n cert-manager --timeout=300s
 
     - name: Retrieve LoadBalancer IPs
       run: |
@@ -84,22 +121,30 @@ jobs:
             concreteImageGalleryPort=$(kubectl get service concrete-image-gallery-svc-lb --output=jsonpath='{.spec.ports[0].port}')
         done
         echo "concreteImageGallery service is accessible at: $concreteImageGalleryIp:$concreteImageGalleryPort"
+
     - name: Retrieve External IP
       run: |
-        IP=$(kubectl get svc concrete-image-gallery-svc-lb -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+        if [ "${{ github.event.inputs.branch }}" == "DO-SSL" ]; then
+          IP=$(kubectl get svc ingress-nginx-controller -n ingress-nginx -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+        else
+          IP=$(kubectl get svc concrete-image-gallery-svc-lb -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+        fi
         echo "Retrieved IP: $IP"
         echo "concreteImageGalleryIp=$IP" >> $GITHUB_ENV
-    - name: Output IPs as Job Output (Optional)
+
+    - name: Output IPs as Job Output
       id: retrieve-ips
       run: |
         echo "::set-output name=imageUploadIp::$ImageUploadIp"
         echo "::set-output name=imageUploadPort::$ImageUploadPort"
         echo "::set-output name=concreteImageGalleryIp::$concreteImageGalleryIp"
         echo "::set-output name=concreteImageGalleryPort::$concreteImageGalleryPort"
+
     - name: Debug IP Retrieval
       run: |
         echo "Available outputs:"
         echo "${{ toJson(steps.retrieve-ips.outputs) }}"
+
     - name: Update DNS Records
       env:
         DIGITALOCEAN_TOKEN: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
@@ -135,3 +180,13 @@ jobs:
             --record-ttl "$TTL"
           echo "✅ A record created!"
         fi
+
+    # Display SSL certificate status if on DO-SSL branch
+    - name: Check SSL Certificate Status
+      if: github.event.inputs.branch == 'DO-SSL'
+      run: |
+        echo "Checking SSL certificate status..."
+        kubectl get certificate -A
+        kubectl get certificaterequest -A
+        kubectl get order -A
+        kubectl get challenge -A
