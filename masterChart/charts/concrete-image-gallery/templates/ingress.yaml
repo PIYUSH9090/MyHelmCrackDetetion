@@ -9,30 +9,30 @@ metadata:
 spec:
   tls:
   - hosts:
-    - concretecrackgallery.online
+    - concretecrackgallery.in
     secretName: concrete-gallery-tls
   rules:
-    - host: concretecrackgallery.online
+    - host: concretecrackgallery.in
       http:
         paths:
-          - path: /
+          - path: /  ## In the / root path this image gallery app will run
             pathType: Prefix
             backend:
               service:
-                name: concrete-image-gallery-svc-lb
+                name: concrete-image-gallery-svc-lb ## image-gallery app service name
                 port:
                   number: 8082
-          - path: /upload
+          - path: /upload ##  In the /upload root path this image upload app will run
             pathType: Prefix
             backend:
               service:
                 name: image-upload-svc-lb
                 port:
                   number: 8080
-          - path: /uploaded
+          - path: /uploaded  ## Here also /uploaded endpoint of the image upload app will be run 
             pathType: Prefix
             backend:
               service:
-                name: image-upload-svc-lb
+                name: image-upload-svc-lb ## image-upload app service name
                 port:
                   number: 8080
