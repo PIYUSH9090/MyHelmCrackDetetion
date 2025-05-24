@@ -3,10 +3,14 @@ kind: Ingress
 metadata:
   name: concrete-gallery-ingress
   annotations:
-    kubernetes.io/ingress.class: "gce"
-    networking.gke.io/managed-certificates: concrete-gallery-cert
-    kubernetes.io/ingress.global-static-ip-name: "concrete-gallery-ip" 
+    kubernetes.io/ingress.class: "nginx"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    acme.cert-manager.io/http01-edit-in-place: "true"
 spec:
+  tls:
+  - hosts:
+    - concretecrackgallery.online
+    secretName: concrete-gallery-tls
   rules:
     - host: concretecrackgallery.online
       http:
