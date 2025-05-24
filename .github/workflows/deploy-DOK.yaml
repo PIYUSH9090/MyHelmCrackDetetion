@@ -42,24 +42,24 @@ jobs:
     #     docker pull ${{ secrets.DOCKER_USERNAME }}/concrete-image-gallery-logic:latest
 
     # Set up doctl (DigitalOcean CLI)
-    # - name: Install doctl
-    #   run: |
-    #     curl -sL https://github.com/digitalocean/doctl/releases/download/v1.97.0/doctl-1.97.0-linux-amd64.tar.gz | tar -xz
-    #     sudo mv doctl /usr/local/bin/
+    - name: Install doctl
+      run: |
+        curl -sL https://github.com/digitalocean/doctl/releases/download/v1.97.0/doctl-1.97.0-linux-amd64.tar.gz | tar -xz
+        sudo mv doctl /usr/local/bin/
 
-    # - name: Authenticate with DigitalOcean
-    #   run: |
-    #     doctl auth init -t ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+    - name: Authenticate with DigitalOcean
+      run: |
+        doctl auth init -t ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
 
-    # # Configure kubectl to connect to the DOKS cluster
-    # - name: Configure kubectl
-    #   run: |
-    #     doctl kubernetes cluster kubeconfig save crack-detection-cluster
+    # Configure kubectl to connect to the DOKS cluster
+    - name: Configure kubectl
+      run: |
+        doctl kubernetes cluster kubeconfig save crack-detection-cluster
 
-    # # Install Helm directly
-    # - name: Install Helm
-    #   run: |
-    #     curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+    # Install Helm directly
+    - name: Install Helm
+      run: |
+        curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
 
     # # Install NGINX Ingress Controller if on DO-SSL branch
     # - name: Install NGINX Ingress Controller
