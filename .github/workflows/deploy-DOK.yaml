@@ -7,10 +7,9 @@ on:
       branch:
         description: 'Branch to deploy'
         required: true
-        default: 'master'
+        default: 'DO-SSL'
         type: choice
         options:
-          - master
           - DO-SSL
 
 jobs:
