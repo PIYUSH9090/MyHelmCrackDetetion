@@ -53,8 +53,7 @@ jobs:
             roles/containerregistry.ServiceAgent \
             roles/dns.admin \
             roles/container.serviceAgent \
-            roles/storage.admin \
-            roles/storage.object.admin
+            roles/storage.admin
           do
             echo "➡️ Granting $ROLE..."
             gcloud projects add-iam-policy-binding "$PROJECT_ID" \
