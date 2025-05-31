@@ -44,6 +44,9 @@ jobs:
             --display-name="$SERVICE_ACCOUNT_DISPLAY_NAME" \
             --project="$PROJECT_ID"
 
+          echo "Waiting for service account to propagate..."
+          sleep 10
+          
           echo "🔐 Assigning IAM roles to service account..."
           for ROLE in \
             roles/compute.serviceAgent \
