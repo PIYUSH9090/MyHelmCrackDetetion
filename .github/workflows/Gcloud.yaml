@@ -23,23 +23,21 @@ jobs:
         with:
           credentials_json: '${{ secrets.GCP_MAIN_SA_KEY }}'
 
-      # Setup gcloud CLI
-      - name: Setup gcloud
-        uses: google-github-actions/setup-gcloud@v1
+      - name: Set GCP project
+        run: |
+          # === Variables ===
+          PROJECT_ID="concrete-detection-6-461512"
+          gcloud config set project "$PROJECT_ID"
 
       - name: Create GCP project, enable APIs, create service account
         run: |
           # === Variables ===
-          PROJECT_ID="concrete-detection-6"
+          PROJECT_ID="concrete-detection-6-461512"
           PROJECT_NAME="Concrete Detection-6"
           BILLING_ACCOUNT_ID="01FF13-799078-AE37EB"  # Replace with actual billing account ID
           SERVICE_ACCOUNT_NAME="crack-detection-1"
           SERVICE_ACCOUNT_DISPLAY_NAME="Crack Detection Service Account"
           SERVICE_ACCOUNT_EMAIL="$SERVICE_ACCOUNT_NAME@$PROJECT_ID.iam.gserviceaccount.com"
-
-          echo "🔧 Creating GCP project..."
-          gcloud projects create "$PROJECT_ID" \
-            --name="$PROJECT_NAME"
             
           echo "💳 Linking billing account..."
           gcloud beta billing projects link "$PROJECT_ID" \
