@@ -1,0 +1,75 @@
+name: Create GCP Project and Service Account
+
+on:
+  workflow_dispatch:
+
+jobs:
+  wait-for-approval:
+    runs-on: ubuntu-latest
+    environment: manual-approval
+    steps:
+      - run: echo "✅ Manual approval granted."
+
+  create-gcp-project:
+    needs: wait-for-approval
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      - name: Setup gcloud
+        uses: google-github-actions/setup-gcloud@v1
+        with:
+          service_account_key: ${{ secrets.GCP_SA_KEY }}
+          export_default_credentials: true
+
+      - name: Create GCP project, enable APIs, create service account
+        run: |
+          # === Variables ===
+          PROJECT_ID="concrete-detection-5"
+          PROJECT_NAME="Concrete Detection"
+          ORG_ID="your-org-id"  # Replace with your GCP org ID
+          BILLING_ACCOUNT_ID="XXXXXX-XXXXXX-XXXXXX"  # Replace with actual billing account ID
+          SERVICE_ACCOUNT_NAME="helm-433"
+          SERVICE_ACCOUNT_DISPLAY_NAME="Helm Service Account"
+          SERVICE_ACCOUNT_EMAIL="$SERVICE_ACCOUNT_NAME@$PROJECT_ID.iam.gserviceaccount.com"
+
+          echo "🔧 Creating GCP project..."
+          gcloud projects create "$PROJECT_ID" \
+            --name="$PROJECT_NAME" \
+            --organization="$ORG_ID"
+
+          echo "💳 Linking billing account..."
+          gcloud beta billing projects link "$PROJECT_ID" \
+            --billing-account="$BILLING_ACCOUNT_ID"
+
+          echo "⚙️ Enabling required APIs..."
+          gcloud services enable \
+            compute.googleapis.com \
+            container.googleapis.com \
+            dns.googleapis.com \
+            containerregistry.googleapis.com \
+            iam.googleapis.com \
+            cloudresourcemanager.googleapis.com \
+            --project="$PROJECT_ID"
+
+          echo "👤 Creating service account..."
+          gcloud iam service-accounts create "$SERVICE_ACCOUNT_NAME" \
+            --display-name="$SERVICE_ACCOUNT_DISPLAY_NAME" \
+            --project="$PROJECT_ID"
+
+          echo "🔐 Assigning IAM roles to service account..."
+          for ROLE in \
+            roles/compute.serviceAgent \
+            roles/containerregistry.ServiceAgent \
+            roles/dns.admin \
+            roles/container.serviceAgent \
+            roles/storage.admin
+          do
+            echo "➡️ Granting $ROLE..."
+            gcloud projects add-iam-policy-binding "$PROJECT_ID" \
+              --member="serviceAccount:$SERVICE_ACCOUNT_EMAIL" \
+              --role="$ROLE"
+          done
+
+          echo "✅ Setup complete for $SERVICE_ACCOUNT_EMAIL"
