@@ -21,7 +21,7 @@ jobs:
       - name: Authenticate to GCP
         uses: google-github-actions/auth@v2
         with:
-          credentials_json: '${{ secrets.GCP_MAIN_SA_KEY }}'
+          credentials_json: '${{ secrets.GCP_SA_KEY_2 }}'
 
       - name: Set GCP project
         run: |
