@@ -1,11 +1,11 @@
 provider "google" {
-  project = "concrete-detection-5"
+  project = "concrete-detection-6-461512"
   region  = "us-central1"
 }
 
 terraform {
   backend "gcs" {
-    bucket = "concrete-detection-terraform-state"  # Replace with your GCS bucket name
+    bucket = "concrete-detection-terraform-state-1"  # Replace with your GCS bucket name
     prefix = "gke-cluster/terraform/state"         # Folder structure in GCS bucket
   }
 }
@@ -44,7 +44,7 @@ output "kubectl_config" {
   value = <<EOT
   gcloud container clusters get-credentials ${google_container_cluster.crack-detection-cluster.name} \
     --region ${google_container_cluster.crack-detection-cluster.location} \
-    --project "concrete-detection-5"
+    --project "concrete-detection-6-461512"
   EOT
   sensitive = true
 }
