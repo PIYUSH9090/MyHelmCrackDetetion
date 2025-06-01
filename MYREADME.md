@@ -27,9 +27,9 @@ Before running the GitHub Action pipelines, the following steps **must be done m
    - **ID:** `empowerinnovate-sa`
 3. Click **Create and Continue**.
 4. Grant the following roles:
-   - `Editor`
-   - `Service Account Token Creator`
-   - `Compute Admin`
+   - `Project IAM Admin`
+   - `Service Account Admin`
+   - `Service Account Key Admin`
 5. Click **Done**.
 
 ---
