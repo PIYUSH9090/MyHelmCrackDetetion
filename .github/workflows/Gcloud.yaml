@@ -34,8 +34,7 @@ jobs:
           # === Variables ===
           PROJECT_ID="concrete-detection-6-461512"
           PROJECT_NAME="Concrete Detection-6"
-          BILLING_ACCOUNT_ID="01FF13-799078-AE37EB"  # Replace with actual billing account ID
-          SERVICE_ACCOUNT_NAME="crack-detection-1"
+          SERVICE_ACCOUNT_NAME="crack-detection-2"
           SERVICE_ACCOUNT_DISPLAY_NAME="Crack Detection Service Account"
           SERVICE_ACCOUNT_EMAIL="$SERVICE_ACCOUNT_NAME@$PROJECT_ID.iam.gserviceaccount.com"
 
@@ -50,9 +49,9 @@ jobs:
           echo "🔐 Assigning IAM roles to service account..."
           for ROLE in \
             roles/compute.serviceAgent \
+            roles/container.serviceAgent \
             roles/containerregistry.ServiceAgent \
             roles/dns.admin \
-            roles/container.serviceAgent \
             roles/storage.admin
           do
             echo "➡️ Granting $ROLE..."
