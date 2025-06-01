@@ -38,7 +38,6 @@ Before running the GitHub Action pipelines, the following steps **must be done m
 
 Go to **APIs & Services → Library** and enable the following:
 
-- **IAM API**
 - **Compute Engine API**
 - **Kubernetes Engine API**
 - **Cloud Resource Manager API**
