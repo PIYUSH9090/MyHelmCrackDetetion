@@ -5,7 +5,7 @@ provider "google" {
 
 terraform {
   backend "gcs" {
-    bucket = "concrete-detection-terraform-state-1"  # Replace with your GCS bucket name
+    bucket = "concrete-detection-terraform-state"  # Replace with your GCS bucket name
     prefix = "gke-cluster/terraform/state"         # Folder structure in GCS bucket
   }
 }
