@@ -12,17 +12,12 @@ Before running the GitHub Action pipelines, **complete the following steps manua
 
 ## 1️⃣ Create GCP Project
 
-📷 **Screenshot:** After project creation, show project selector dropdown highlighting the new project.
+#### For detailed instructions, see [GCP Project Setup Guide](/gCloudDockerSetup.md#installing-gcloud).
 
 1. Go to the [Google Cloud Console](https://console.cloud.google.com/).
 2. Click on **Project Selector (top bar)** → **New Project**.
 3. Name your project (e.g., `concrete-detection`) and click **Create**.
 4. **Note down the Project ID** for use in GitHub Secrets.
-
-✅ **Expected Output:**  
-New project appears in project list:  
-![Project Screenshot](screenshots/gcp-project-created.png)
-
 ---
 
 ## 2️⃣ Create Service Account
