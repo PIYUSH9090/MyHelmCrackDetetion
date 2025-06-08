@@ -133,8 +133,7 @@ Pipeline logs showing successful GKE creation:
 
 ✅ **Verify in GCP:**  
 GKE Cluster appears in GCP Console → **Kubernetes Engine → Clusters**:  
-![Terraform GKE logs](docScreenshots/11
--gke-cluster-ui.png)
+![Terraform GKE logs](docScreenshots/11-gke-cluster-ui.png)
 
 ---
 
