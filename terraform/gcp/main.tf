@@ -3,13 +3,6 @@ provider "google" {
   region  = "us-central1"
 }
 
-terraform {
-  backend "gcs" {
-    bucket = "concrete-detection-terraform-state-1"  # Replace with your GCS bucket name
-    prefix = "gke-cluster/terraform/state"         # Folder structure in GCS bucket
-  }
-}
-
 resource "google_container_cluster" "crack-detection-cluster" {
   name     = "crack-detection-cluster"
   location = "us-central1-a"
