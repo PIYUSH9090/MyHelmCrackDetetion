@@ -12,7 +12,7 @@ Before running the GitHub Action pipelines, **complete the following steps manua
 
 ## 1️⃣ Create GCP Project
 
-#### For detailed instructions, see [GCP Project Setup Guide](/gCloudDockerSetup.md#installing-gcloud).
+#### For detailed instructions and screenshots, see [GCP Project Setup Guide](/gCloudDockerSetup.md#installing-gcloud).
 
 1. Go to the [Google Cloud Console](https://console.cloud.google.com/).
 2. Click on **Project Selector (top bar)** → **New Project**.
@@ -25,6 +25,7 @@ Before running the GitHub Action pipelines, **complete the following steps manua
 📷 **Screenshot:** Show the service account list after creation.
 
 1. Navigate to **IAM & Admin → Service Accounts**.
+![Service Account Screenshot](docScreenshots/1-gcloudmenu-IAM.png)
 2. Click **Create Service Account**.
    - **Name:** `empowerinnovate-sa`
    - **ID:** `empowerinnovate-sa`
@@ -37,8 +38,8 @@ Before running the GitHub Action pipelines, **complete the following steps manua
 
 ✅ **Expected Output:**  
 Service account created and visible:  
-![Service Account Screenshot](screenshots/gcp-service-account-created.png)
-
+![Service Account Screenshot](docScreenshots/2-creating-sa.png)
+![Service Account role assigned](docScreenshots/3-assign-role.png)
 ---
 
 ## 3️⃣ Enable Required APIs
@@ -54,7 +55,7 @@ Navigate to **APIs & Services → Library** and enable the following APIs:
 
 ✅ **Expected Output:**  
 All APIs should show “Enabled” status:  
-![APIs Enabled Screenshot](screenshots/gcp-apis-enabled.png)
+[APIs Enabled Screenshot](#for-detailed-instructions-see-gcp-project-setup-guide)
 
 ---
 
@@ -68,8 +69,8 @@ All APIs should show “Enabled” status:
 
 ✅ **Expected Output:**  
 JSON file downloaded:  
-![Download Key Screenshot](screenshots/gcp-download-sa-key.png)
-
+![Download Key Screenshot](docScreenshots/4-create-key.png)
+![Download Key Screenshot](docScreenshots/5-key-in-json.png)
 ---
 
 ## 5️⃣ Add Secrets to GitHub
@@ -77,6 +78,7 @@ JSON file downloaded:
 📷 **Screenshot:** Show GitHub secrets UI with masked value input.
 
 Go to your GitHub repo → **Settings → Secrets and variables → Actions** → **New repository secret**:
+![github secret list](docScreenshots/secret-list.png)
 
 | Secret Name                | Value (Example)                          |
 |---------------------------|------------------------------------------|
@@ -87,7 +89,7 @@ Go to your GitHub repo → **Settings → Secrets and variables → Actions** �
 
 ✅ **Expected Output:**  
 Secrets added successfully:  
-![GitHub Secrets Screenshot](screenshots/github-secrets-added.png)
+![github secret list](docScreenshots/secret-creation.png)
 
 ---
 
@@ -105,11 +107,12 @@ Push any changes to the `main` branch or use the **"Run Workflow"** button on Gi
 
 ✅ **Expected Output:**  
 Pipeline starts and completes successfully:  
-![GitHub Action Run Screenshot](screenshots/github-action-create-sa.png)
+![GitHub Action Run Screenshot](docScreenshots/6-create-sa-CICD.png)
+![GitHub Action Run Screenshot](docScreenshots/7-create-sa-CICD-done.png)
 
 ✅ **Verify in GCP:**  
 App-specific service account will be visible under **IAM & Admin → Service Accounts**:  
-![GCP SA Created Screenshot](screenshots/gcp-app-service-account.png)
+![GCP SA Created Screenshot](docScreenshots/8-app-specific-sa.png)
 
 ---
 
@@ -125,11 +128,13 @@ The GitHub Action will now run Terraform code to:
 
 ✅ **Expected Output:**  
 Pipeline logs showing successful GKE creation:  
-![Terraform Logs Screenshot](screenshots/github-action-terraform.png)
+![Terraform Logs Screenshot](docScreenshots/9-gke-cluster-pipeline.png)
+![Terraform GKE logs](docScreenshots/10-gke-cluster-pipeline-log.png)
 
 ✅ **Verify in GCP:**  
 GKE Cluster appears in GCP Console → **Kubernetes Engine → Clusters**:  
-![GKE Cluster Screenshot](screenshots/gke-cluster-created.png)
+![Terraform GKE logs](docScreenshots/11
+-gke-cluster-ui.png)
 
 ---
 
