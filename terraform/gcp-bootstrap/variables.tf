@@ -13,7 +13,7 @@ variable "dns_zone_name" {
   default = "concretecrackgallery"
 }
 variable "dns_domain" {
-  default = "concretecrackgallery.online"
+  default = "concretecrackgallery.online."
 }
 variable "ip_address" {
   default = "198.216.18.1"
