@@ -55,11 +55,6 @@ resource "google_dns_record_set" "root_a_record" {
   rrdatas      = [var.ip_address]
 }
 
-output "terraform_state_bucket" {
-  description = "The name of the GCS bucket for Terraform state"
-  value       = google_storage_bucket.terraform_state.name
-}
-
 resource "google_dns_record_set" "www_a_record" {
   name         = "www.${var.dns_domain}"
   type         = "A"
