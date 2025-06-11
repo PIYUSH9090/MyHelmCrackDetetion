@@ -21,6 +21,10 @@ resource "google_project_service" "required" {
     "containerregistry.googleapis.com"
   ])
   service = each.key
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "google_service_account" "crack_detection_sa" {
