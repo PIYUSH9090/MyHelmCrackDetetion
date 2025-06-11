@@ -1,17 +1,13 @@
+terraform {
+  backend "gcs" {
+    bucket = "crack-detection-terraform"  # Replace with your manually created bucket name
+    prefix = "gcp-bootstrap/terraform"
+  }
+}
+
 provider "google" {
   project = var.project_id
   region  = var.region
-}
-
-# Create GCS bucket for Terraform state
-resource "google_storage_bucket" "terraform_state" {
-  name          = "${var.project_id}-terraform-state"
-  location      = var.region
-  force_destroy = false
-  versioning {
-    enabled = true
-  }
-  uniform_bucket_level_access = true
 }
 
 resource "google_project_service" "required" {
