@@ -31,6 +31,8 @@ Before running the GitHub Action pipelines, **complete the following steps manua
    - **ID:** `empowerinnovate-sa`
 3. Click **Create and Continue**.
 4. Assign roles:
+   - `Owner`
+   - `Service Usage Admin`
    - `Project IAM Admin`
    - `Service Account Admin`
    - `Service Account Key Admin`
@@ -42,24 +44,7 @@ Service account created and visible:
 ![Service Account role assigned](docScreenshots/3-assign-role.png)
 ---
 
-## 3️⃣ Enable Required APIs
-
-📷 **Screenshot:** Show enabled APIs in the API dashboard.
-
-Navigate to **APIs & Services → Library** and enable the following APIs:
-
-- Compute Engine API
-- Kubernetes Engine API
-- Cloud Resource Manager API
-- Service Usage API
-
-✅ **Expected Output:**  
-All APIs should show “Enabled” status:  
-[APIs Enabled Screenshot](#for-detailed-instructions-see-gcp-project-setup-guide)
-
----
-
-## 4️⃣ Create & Download Service Account Key
+## 3️⃣ Create & Download Service Account Key
 
 📷 **Screenshot:** Show download dialog and final JSON key file saved locally.
 
@@ -71,6 +56,18 @@ All APIs should show “Enabled” status:
 JSON file downloaded:  
 ![Download Key Screenshot](docScreenshots/4-create-key.png)
 ![Download Key Screenshot](docScreenshots/5-key-in-json.png)
+---
+
+## 4️⃣ Create Google Cloud Storage
+
+Navigate to **Cloud Storage → bucket** and create the following bucket:
+
+- `crack-detection-terraform`
+ 
+✅ **Expected Output:**  
+📷 **Screenshot:** Show Bucket in the Cloud Storage dashboard.
+![Cloud Storage Screenshot](docScreenshots/12-cloud-storage.png)
+
 ---
 
 ## 5️⃣ Add Secrets to GitHub
