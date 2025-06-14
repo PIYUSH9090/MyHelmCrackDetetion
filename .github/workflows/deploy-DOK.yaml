@@ -73,6 +73,19 @@ jobs:
           --set controller.progressDeadlineSeconds=600 \
           --set controller.service.type=LoadBalancer \
           --set controller.service.externalTrafficPolicy=Local
+          # ✅ Wait for LoadBalancer IP to be provisioned
+    - name: Wait for NGINX LoadBalancer IP
+      if: github.event.inputs.branch == 'DO-SSL'
+      run: |
+        for i in {1..60}; do
+          IP=$(kubectl get svc ingress-nginx-controller -n ingress-nginx -o jsonpath="{.status.loadBalancer.ingress[0].ip}")
+          if [[ -n "$IP" ]]; then
+            echo "✅ LoadBalancer IP acquired: $IP"
+            break
+          fi
+          echo "⏳ Waiting for LoadBalancer IP..."
+          sleep 10
+        done
     # Install cert-manager if on DO-SSL branch
     - name: Install cert-manager
       if: github.event.inputs.branch == 'DO-SSL'
@@ -82,7 +95,7 @@ jobs:
         helm install cert-manager jetstack/cert-manager \
           --namespace cert-manager \
           --create-namespace \
-          --version v1.12.0 \
+          --version v1.14.3 \
           --set installCRDs=true
 
     - name: Deploy Application using Helm
