@@ -61,35 +61,34 @@ jobs:
       run: |
         curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
 
-    # Step 1: Install NGINX Ingress Controller
+        # Install NGINX Ingress Controller if on DO-SSL branch
     - name: Install NGINX Ingress Controller
       if: github.event.inputs.branch == 'DO-SSL'
       run: |
-        kubectl create namespace ingress-nginx || echo "Namespace already exists"
         helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
         helm repo update
         helm install ingress-nginx ingress-nginx/ingress-nginx \
-          --namespace ingress-nginx \
           --set controller.publishService.enabled=true \
+          --set controller.minReadySeconds=5 \
+          --set controller.progressDeadlineSeconds=600 \
           --set controller.service.type=LoadBalancer \
           --set controller.service.externalTrafficPolicy=Local
     
-    # Step 2: Wait for LoadBalancer IP to become available
+    # ✅ Wait for LoadBalancer IP to be provisioned
     - name: Wait for NGINX LoadBalancer IP
       if: github.event.inputs.branch == 'DO-SSL'
       run: |
-        echo "⏳ Waiting for LoadBalancer external IP..."
         for i in {1..60}; do
-          IP=$(kubectl get svc ingress-nginx-controller -n ingress-nginx -o jsonpath="{.status.loadBalancer.ingress[0].ip}")
+          IP=$(kubectl get svc ingress-nginx-controller -o jsonpath="{.status.loadBalancer.ingress[0].ip}")
           if [[ -n "$IP" ]]; then
             echo "✅ LoadBalancer IP acquired: $IP"
-            echo "LB_IP=$IP" >> $GITHUB_ENV
             break
           fi
+          echo "⏳ Waiting for LoadBalancer IP..."
           sleep 10
         done
     
-    # Step 3: Install cert-manager
+    # Install cert-manager if on DO-SSL branch
     - name: Install cert-manager
       if: github.event.inputs.branch == 'DO-SSL'
       run: |
@@ -98,7 +97,7 @@ jobs:
         helm install cert-manager jetstack/cert-manager \
           --namespace cert-manager \
           --create-namespace \
-          --version v1.14.3 \
+          --version v1.12.0 \
           --set installCRDs=true
 
     - name: Deploy Application using Helm
