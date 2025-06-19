@@ -12,17 +12,18 @@ Before running the GitHub Action pipelines, **complete the following steps manua
 
 ## 1️⃣ Create DigitalOcean Account and Project
 
-1. Go to the [DigitalOcean website](https://cloud.digitalocean.com/) and sign up if you don't have an account.
+1. Go to the [DigitalOcean website](https://cloud.digitalocean.com/) and sign up by adding your credit card details, if you don't have an account.
 2. Once logged in, navigate to the **Projects** section in the left sidebar.
 3. Click **Create Project**.
 4. Name your project (e.g., `concrete-detection`) and click **Create**.
 5. **Note down the Project ID** for use in GitHub Secrets.
+![digital ocean project](docScreenshots/1-DO-project.png)
 
 ---
 
 ## 2️⃣ Generate DigitalOcean API Token
 
-1. Click on your profile picture in the top-right corner and select **API**.
+1. Click on bottom-left corner and select **API**.
 2. Click **Generate New Token**.
 3. Name your token (e.g., `terraform-cicd`).
 4. Select **Write** access level.
@@ -31,6 +32,7 @@ Before running the GitHub Action pipelines, **complete the following steps manua
 
 ✅ **Expected Output:**  
 A new API token is generated and displayed (only once).
+![digital ocean API token](docScreenshots/2-DO-API-token.png)
 
 ---
 
@@ -44,12 +46,12 @@ A new API token is generated and displayed (only once).
 
 ✅ **Expected Output:**  
 A new Spaces bucket is created and visible in your Spaces dashboard.
-
+![digital ocean bucket](docScreenshots/3-DO-bucket.png)
 ---
 
 ## 4️⃣ Create Spaces Access Keys
 
-1. In the DigitalOcean dashboard, go to **API** → **Spaces Access Keys**.
+1. In the DigitalOcean dashboard, go to **Spaces Access Keys**.
 2. Click **Generate New Key**.
 3. Give it a name (e.g., `terraform-spaces-key`).
 4. Click **Generate Key**.
@@ -57,7 +59,7 @@ A new Spaces bucket is created and visible in your Spaces dashboard.
 
 ✅ **Expected Output:**  
 A new Spaces access key pair is generated and displayed (only once).
-
+![digital ocean bucket](docScreenshots/4-DO-bucket-access-key-secret.png)
 ---
 
 ## 5️⃣ Add Secrets to GitHub
@@ -91,15 +93,18 @@ This GitHub Action pipeline will:
 - Configure necessary resources
 
 ✅ **How to Trigger:**  
-Push any changes to the `main` branch or use the **"Run Workflow"** button on GitHub.
+Push any changes to the `master` branch or use the **"Run Workflow"** button on GitHub.
+![digital ocean pipeline](docScreenshots/5-DO-gitlab-CI-workflow.png)
 
 ✅ **Expected Output:**  
 Pipeline starts and completes successfully, showing the creation of all resources.
+![digital ocean pipeline](docScreenshots/5-DO-gitlab-CI-log.png)
 
 ✅ **Verify in DigitalOcean Dashboard:**  
 - Go to **Kubernetes** to see your new cluster
 - Check **Load Balancers** for any created load balancers
 - Verify **Volumes** if any persistent storage was created
+![digital ocean dashboard](docScreenshots/6-DO-k8s-dashboard.png)
 
 ---
 
