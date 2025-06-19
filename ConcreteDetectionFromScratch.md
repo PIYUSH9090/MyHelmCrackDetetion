@@ -98,13 +98,13 @@ Push any changes to the `master` branch or use the **"Run Workflow"** button on 
 
 ✅ **Expected Output:**  
 Pipeline starts and completes successfully, showing the creation of all resources.
-![digital ocean pipeline](docScreenshots/5-DO-gitlab-CI-log.png)
+![digital ocean pipeline](docScreenshots/6-DO-gitlab-CI-log.png)
 
 ✅ **Verify in DigitalOcean Dashboard:**  
 - Go to **Kubernetes** to see your new cluster
 - Check **Load Balancers** for any created load balancers
 - Verify **Volumes** if any persistent storage was created
-![digital ocean dashboard](docScreenshots/6-DO-k8s-dashboard.png)
+![digital ocean dashboard](docScreenshots/7-DO-k8s-dashboard.png)
 
 ---
 
