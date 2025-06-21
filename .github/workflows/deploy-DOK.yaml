@@ -115,63 +115,100 @@ jobs:
       run: |
         kubectl wait --for=condition=ready pod -l app.kubernetes.io/instance=cert-manager -n cert-manager --timeout=300s
 
-    - name: Retrieve LoadBalancer IPs
-      run: |
-        echo "ImageUpload service."
-        ImageUploadIp=""
-        ImageUploadPort=""
-        while [ -z $ImageUploadIp ]; do
-            sleep 5
-            ImageUploadIp=$(kubectl get service image-upload-svc-lb --output=jsonpath='{.status.loadBalancer.ingress[0].ip}')
-            ImageUploadPort=$(kubectl get service image-upload-svc-lb --output=jsonpath='{.spec.ports[0].port}')
-        done
-        echo "ImageUpload service is accessible at: $ImageUploadIp:$ImageUploadPort"
+    # - name: Retrieve LoadBalancer IPs
+    #   run: |
+    #     echo "ImageUpload service."
+    #     ImageUploadIp=""
+    #     ImageUploadPort=""
+    #     while [ -z $ImageUploadIp ]; do
+    #         sleep 5
+    #         ImageUploadIp=$(kubectl get service image-upload-svc-lb --output=jsonpath='{.status.loadBalancer.ingress[0].ip}')
+    #         ImageUploadPort=$(kubectl get service image-upload-svc-lb --output=jsonpath='{.spec.ports[0].port}')
+    #     done
+    #     echo "ImageUpload service is accessible at: $ImageUploadIp:$ImageUploadPort"
 
-        echo "*"
-        echo "*"
+    #     echo "*"
+    #     echo "*"
 
-        echo "concreteImageGallery service."
-        concreteImageGalleryIp=""
-        concreteImageGalleryPort=""
-        while [ -z $concreteImageGalleryIp ]; do
-            sleep 3
-            concreteImageGalleryIp=$(kubectl get service concrete-image-gallery-svc-lb --output=jsonpath='{.status.loadBalancer.ingress[0].ip}')
-            concreteImageGalleryPort=$(kubectl get service concrete-image-gallery-svc-lb --output=jsonpath='{.spec.ports[0].port}')
-        done
-        echo "concreteImageGallery service is accessible at: $concreteImageGalleryIp:$concreteImageGalleryPort"
+    #     echo "concreteImageGallery service."
+    #     concreteImageGalleryIp=""
+    #     concreteImageGalleryPort=""
+    #     while [ -z $concreteImageGalleryIp ]; do
+    #         sleep 3
+    #         concreteImageGalleryIp=$(kubectl get service concrete-image-gallery-svc-lb --output=jsonpath='{.status.loadBalancer.ingress[0].ip}')
+    #         concreteImageGalleryPort=$(kubectl get service concrete-image-gallery-svc-lb --output=jsonpath='{.spec.ports[0].port}')
+    #     done
+    #     echo "concreteImageGallery service is accessible at: $concreteImageGalleryIp:$concreteImageGalleryPort"
 
-    - name: Retrieve External IP
-      run: |
-        if [ "${{ github.event.inputs.branch }}" == "DO-SSL" ]; then
-          IP=$(kubectl get svc ingress-nginx-controller -n ingress-nginx -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
-        else
-          IP=$(kubectl get svc concrete-image-gallery-svc-lb -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
-        fi
-        echo "Retrieved IP: $IP"
-        echo "concreteImageGalleryIp=$IP" >> $GITHUB_ENV
+    # - name: Retrieve External IP
+    #   run: |
+    #     if [ "${{ github.event.inputs.branch }}" == "DO-SSL" ]; then
+    #       IP=$(kubectl get svc ingress-nginx-controller -n ingress-nginx -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+    #     else
+    #       IP=$(kubectl get svc concrete-image-gallery-svc-lb -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+    #     fi
+    #     echo "Retrieved IP: $IP"
+    #     echo "concreteImageGalleryIp=$IP" >> $GITHUB_ENV
 
-    - name: Output IPs as Job Output
-      id: retrieve-ips
-      run: |
-        echo "::set-output name=imageUploadIp::$ImageUploadIp"
-        echo "::set-output name=imageUploadPort::$ImageUploadPort"
-        echo "::set-output name=concreteImageGalleryIp::$concreteImageGalleryIp"
-        echo "::set-output name=concreteImageGalleryPort::$concreteImageGalleryPort"
+    # - name: Output IPs as Job Output
+    #   id: retrieve-ips
+    #   run: |
+    #     echo "::set-output name=imageUploadIp::$ImageUploadIp"
+    #     echo "::set-output name=imageUploadPort::$ImageUploadPort"
+    #     echo "::set-output name=concreteImageGalleryIp::$concreteImageGalleryIp"
+    #     echo "::set-output name=concreteImageGalleryPort::$concreteImageGalleryPort"
 
-    - name: Debug IP Retrieval
-      run: |
-        echo "Available outputs:"
-        echo "${{ toJson(steps.retrieve-ips.outputs) }}"
+    # - name: Debug IP Retrieval
+    #   run: |
+    #     echo "Available outputs:"
+    #     echo "${{ toJson(steps.retrieve-ips.outputs) }}"
 
-    - name: Update DNS Records
+    # - name: Update DNS Records
+    #   env:
+    #     DIGITALOCEAN_TOKEN: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+    #     DOMAIN: "concretecrackgallery.in"
+    #     TTL: 300
+    #   run: |
+    #     NEW_IP="${{ steps.retrieve-ips.outputs.concreteImageGalleryIp }}"
+    #     if [[ -z "$NEW_IP" ]]; then
+    #       echo "❌ Error: IP address is empty! Fix retrieve-ips step."
+    #       exit 1
+    #     fi
+        
+    #     echo "🔍 Fetching existing A record for www.$DOMAIN..."
+    #     RECORD_INFO=$(doctl compute domain records list "$DOMAIN" --format ID,Type,Name,Data --no-header | awk '$2=="A" && $3=="www" {print $1, $4}')
+        
+    #     if [[ -n "$RECORD_INFO" ]]; then
+    #       RECORD_ID=$(echo "$RECORD_INFO" | awk '{print $1}')
+    #       CURRENT_IP=$(echo "$RECORD_INFO" | awk '{print $2}')
+          
+    #       if [[ "$CURRENT_IP" == "$NEW_IP" ]]; then
+    #         echo "✅ The existing A record already points to $NEW_IP. No update needed."
+    #       else
+    #         echo "🔄 Updating existing A record (ID: $RECORD_ID) for www.$DOMAIN..."
+    #         doctl compute domain records update "$DOMAIN" --record-id "$RECORD_ID" --record-data "$NEW_IP"
+    #         echo "✅ A record updated!"
+    #       fi
+    #     else
+    #       echo "📌 No existing A record found. Creating a new one..."
+    #       doctl compute domain records create "$DOMAIN" \
+    #         --record-type A \
+    #         --record-name "www" \
+    #         --record-data "$NEW_IP" \
+    #         --record-ttl "$TTL"
+    #       echo "✅ A record created!"
+    #     fi
+
+    - name: Update DNS Records with Ingress IP
+      if: github.event.inputs.branch == 'DO-SSL'
       env:
         DIGITALOCEAN_TOKEN: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
         DOMAIN: "concretecrackgallery.in"
         TTL: 300
       run: |
-        NEW_IP="${{ steps.retrieve-ips.outputs.concreteImageGalleryIp }}"
+        NEW_IP="${{ steps.ingress-ip.outputs.ingressIp }}"
         if [[ -z "$NEW_IP" ]]; then
-          echo "❌ Error: IP address is empty! Fix retrieve-ips step."
+          echo "❌ Error: Ingress IP address is empty!"
           exit 1
         fi
         
@@ -198,7 +235,7 @@ jobs:
             --record-ttl "$TTL"
           echo "✅ A record created!"
         fi
-
+    
     # Display SSL certificate status if on DO-SSL branch
     - name: Check SSL Certificate Status
       if: github.event.inputs.branch == 'DO-SSL'
