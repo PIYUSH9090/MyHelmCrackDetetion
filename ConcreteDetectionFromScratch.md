@@ -135,6 +135,28 @@ Pipeline starts and completes successfully, showing the creation of all resource
    kubectl get nodes
    ```
 
+## 8️⃣ Deploy Application Using GitHub Actions
+
+Now that our Kubernetes cluster is ready, let's set up the GitHub Actions workflow to deploy our application.
+
+1. **Let's run the GitHub action pipeline**
+   - In your GitHub repository, go to **Settings → Actions**
+   ![deploy DOK pipeline](docScreenshots/8-DOK-deploy.png)
+   - See the pipeline logs
+   ![deploy DOK pipeline log](docScreenshots/9-DOK-deploy-log.png)
+
+✅ **Expected Output:**  
+- The GitHub Actions workflow will start automatically
+- You'll see the deployment progress in the **Actions** tab
+- Once completed, your application will be deployed to the Kubernetes cluster
+
+✅ **Verify in Kubernetes Cluster:**  
+```bash
+kubectl get pods
+kubectl get services
+kubectl get ingress
+```
+
 ---
 
 ## 📦 Deployment Flow Summary
@@ -147,6 +169,8 @@ C --> D[Create Spaces Access Keys]
 D --> E[Add Secrets to GitHub]
 E --> F[Run GitHub Action]
 F --> G[Terraform Provisions DOKS Cluster]
+G --> H[Set Up GitHub Actions for App Deployment]
+H --> I[Application Deployed to Kubernetes]
 ```
 
 ## 🔧 Troubleshooting
