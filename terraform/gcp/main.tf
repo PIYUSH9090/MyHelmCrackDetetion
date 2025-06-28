@@ -1,5 +1,5 @@
 provider "google" {
-  project = "concrete-detection-6-461512"
+  project = "concrete-detection-7"
   region  = "us-central1"
 }
 
