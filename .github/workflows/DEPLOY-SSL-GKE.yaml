@@ -68,25 +68,49 @@ jobs:
         sleep 5
         
     # Step 5: Display domain and IP information
-    - name: Display Domain Information
+    - name: Wait for Ingress IP & Update Cloud DNS A Record
       run: |
-        echo "========== DOMAIN CONFIGURATION INFORMATION =========="
-        echo "Domain: concretecrackgallery.online"
-        echo "=================================================="
-        echo "Getting External IP Address..."
-        EXTERNAL_IP=$(kubectl get ingress concrete-gallery-ingress -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
-        echo "External IP: $EXTERNAL_IP"
-        echo "=================================================="
-        echo "INSTRUCTIONS:"
-        echo "1. Configure your DNS provider to point 'concretecrackgallery.online' to IP: $EXTERNAL_IP"
-        echo "2. Create an A record with:"
-        echo "   - Name: @ or concretecrackgallery.online"
-        echo "   - Value: $EXTERNAL_IP"
-        echo "   - TTL: 300 (or as preferred)"
-        echo "3. Wait for DNS propagation (may take up to 24-48 hours)"
-        echo "4. Test the domain by visiting: https://concretecrackgallery.online"
-        echo "=================================================="
-        echo "Application URLs:"
-        echo "- Gallery: https://concretecrackgallery.online"
-        echo "- Upload: https://concretecrackgallery.online/upload"
-        echo "=================================================="
+        DOMAIN_NAME="concretecrackgallery.online"
+        DNS_ZONE_NAME="concrete-zone"
+        TTL=300
+    
+        echo "Waiting for ingress IP..."
+        for i in {1..30}; do
+          EXTERNAL_IP=$(kubectl get ingress concrete-gallery-ingress -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+          if [[ -n "$EXTERNAL_IP" ]]; then
+            echo "Found Ingress IP: $EXTERNAL_IP"
+            break
+          fi
+          echo "Waiting for IP..."
+          sleep 10
+        done
+    
+        if [[ -z "$EXTERNAL_IP" ]]; then
+          echo "ERROR: Ingress IP not found after timeout"
+          exit 1
+        fi
+    
+        echo "Updating DNS record for $DOMAIN_NAME to $EXTERNAL_IP"
+    
+        # Check if existing A record exists
+        EXISTING=$(gcloud dns record-sets list \
+          --zone=$DNS_ZONE_NAME \
+          --name="$DOMAIN_NAME." \
+          --type=A \
+          --format="value(rrdatas[0])")
+    
+        gcloud dns record-sets transaction start --zone=$DNS_ZONE_NAME
+    
+        if [[ -n "$EXISTING" ]]; then
+          echo "Removing old record: $EXISTING"
+          gcloud dns record-sets transaction remove "$EXISTING" \
+            --name="$DOMAIN_NAME." --ttl=$TTL --type=A --zone=$DNS_ZONE_NAME
+        fi
+    
+        echo "Adding new A record: $EXTERNAL_IP"
+        gcloud dns record-sets transaction add "$EXTERNAL_IP" \
+          --name="$DOMAIN_NAME." --ttl=$TTL --type=A --zone=$DNS_ZONE_NAME
+    
+        gcloud dns record-sets transaction execute --zone=$DNS_ZONE_NAME
+    
+        ✅ This makes your DNS automatically follow whatever IP GKE gives your ingress.
