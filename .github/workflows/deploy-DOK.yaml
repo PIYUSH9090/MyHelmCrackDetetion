@@ -247,7 +247,7 @@ jobs:
           echo "📌 No existing A record found. Creating a new one..."
           doctl compute domain records create "$DOMAIN" \
             --record-type A \
-            --record-name "www" \
+            --record-name "@" \
             --record-data "$NEW_IP" \
             --record-ttl "$TTL"
           echo "✅ A record created!"
