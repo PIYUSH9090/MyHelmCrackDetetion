@@ -10,7 +10,11 @@ resource "google_container_cluster" "crack-detection-cluster" {
   deletion_protection = var.deletion_protection
   network            = "default"
   subnetwork         = "default"
-
+  addons_config {
+    http_load_balancing {
+      disabled = false
+    }
+  }
   release_channel {
     channel = "REGULAR"
   }
