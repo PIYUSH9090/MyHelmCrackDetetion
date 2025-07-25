@@ -163,12 +163,3 @@ jobs:
           echo "✅ A record created!"
         fi
     
-    # Display SSL certificate status if on DO-SSL branch
-    - name: Check SSL Certificate Status
-      if: github.event.inputs.branch == 'DO-SSL'
-      run: |
-        echo "Checking SSL certificate status..."
-        kubectl get certificate -A
-        kubectl get certificaterequest -A
-        kubectl get order -A
-        kubectl get challenge -A
