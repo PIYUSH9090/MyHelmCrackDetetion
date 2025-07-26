@@ -140,7 +140,7 @@ jobs:
         fi
         
         echo "🔍 Fetching existing A record for $DOMAIN..."
-        RECORD_INFO=$(doctl compute domain records list "$DOMAIN" --format ID,Type,Name,Data --no-header | awk '$2=="A" && $3=="www" {print $1, $4}')
+        RECORD_INFO=$(doctl compute domain records list "$DOMAIN" --format ID,Type,Name,Data --no-header | awk '$2=="A" && $3=="@" {print $1, $4}')
         
         if [[ -n "$RECORD_INFO" ]]; then
           RECORD_ID=$(echo "$RECORD_INFO" | awk '{print $1}')
