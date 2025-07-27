@@ -72,14 +72,28 @@ jobs:
           --set controller.minReadySeconds=5 \
           --set controller.progressDeadlineSeconds=600 \
           --set controller.service.type=LoadBalancer \
-          --set controller.service.externalTrafficPolicy=Local
+          --set controller.service.externalTrafficPolicy=Local \
+          --set defaultBackend.enabled=true \
+          --set controller.admissionWebhooks.enabled=true \
+          --set controller.admissionWebhooks.patch.enabled=true \
+          --set controller.admissionWebhooks.certManager.enabled=false \
+          --set controller.admissionWebhooks.failurePolicy=Fail
+    
+    # ✅ Wait for NGINX Ingress Controller to be Ready
+    - name: Wait for NGINX Admission Webhook to be Ready
+      if: github.event.inputs.branch == 'DO-SSL'
+      run: |
+        kubectl rollout status deployment ingress-nginx-controller -n ingress-nginx --timeout=120s
+        kubectl wait --namespace ingress-nginx \
+          --for=condition=available deployment/ingress-nginx-controller \
+          --timeout=120s
     
     # ✅ Wait for LoadBalancer IP to be provisioned
     - name: Wait for NGINX LoadBalancer IP
       if: github.event.inputs.branch == 'DO-SSL'
       run: |
         for i in {1..60}; do
-          IP=$(kubectl get svc ingress-nginx-controller -o jsonpath="{.status.loadBalancer.ingress[0].ip}")
+          IP=$(kubectl get svc ingress-nginx-controller -n ingress-nginx -o jsonpath="{.status.loadBalancer.ingress[0].ip}")
           if [[ -n "$IP" ]]; then
             echo "✅ LoadBalancer IP acquired: $IP"
             break
@@ -87,6 +101,7 @@ jobs:
           echo "⏳ Waiting for LoadBalancer IP..."
           sleep 10
         done
+
     
     # # Install cert-manager if on DO-SSL branch
     # - name: Install cert-manager
