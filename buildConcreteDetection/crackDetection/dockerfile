@@ -1,5 +1,5 @@
 # Docker will install python
-FROM python:3.8.10
+FROM python:3.8-slim-bookworm
 
 # Now working directory is app 
 WORKDIR /app
