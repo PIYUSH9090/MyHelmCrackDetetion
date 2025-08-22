@@ -24,10 +24,13 @@ spec:
             containerPort: 111
         securityContext:
           privileged: true
+        env:
+          - name: SHARED_DIRECTORY
+            value: "/exports"   # 👈 this is required
         volumeMounts:
           - mountPath: /exports
             name: mypvc
       volumes:
         - name: mypvc
           persistentVolumeClaim:
-          claimName: mypvc
+            claimName: mypvc
