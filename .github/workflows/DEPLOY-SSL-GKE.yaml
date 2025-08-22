@@ -57,17 +57,13 @@ jobs:
     - name: Install Helm
       run: |
         curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
-
+    
     - name: Create global static IP (if not exists)
       run: |
         IP_NAME="concrete-gallery-ip"
         GCP_PROJECT="${{ secrets.GCP_PROJECT_ID }}"
         echo "Checking if static IP '$IP_NAME' exists..."
-        EXISTING_IP=$(gcloud compute addresses list \
-          --filter="name=$IP_NAME AND addressType=EXTERNAL AND ipVersion=IPV4" \
-          --global \
-          --format="value(address)")
-        
+        EXISTING_IP=$(gcloud compute addresses describe $IP_NAME --global --project=$GCP_PROJECT --format="value(address)" 2>/dev/null || true)
         if [[ -z "$EXISTING_IP" ]]; then
           echo "Static IP not found, creating..."
           gcloud compute addresses create $IP_NAME --global --project=$GCP_PROJECT
