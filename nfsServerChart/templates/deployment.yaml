@@ -32,5 +32,6 @@ spec:
             name: mypvc
       volumes:
         - name: mypvc
+          emptyDir: {}
           persistentVolumeClaim:
             claimName: mypvc
