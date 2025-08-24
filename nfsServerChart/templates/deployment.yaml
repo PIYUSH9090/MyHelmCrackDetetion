@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
       - name: nfs-server
-        image: itsthenetwork/nfs-server-alpine:latest  # ✅ Replace deprecated image
+        image: itsthenetwork/nfs-server-alpine:latest  # ✅ Use modern image
         ports:
           - name: nfs
             containerPort: 2049
@@ -26,14 +26,13 @@ spec:
           privileged: true
         env:
           - name: SHARED_DIRECTORY
-            value: "/exports"                          # ✅ Add required environment variable
+            value: "/export"                           # ✅ Use /export, not /exports
         volumeMounts:
-          - mountPath: /exports                        # ✅ Keep your /exports path
+          - mountPath: /export                         # ✅ Match the SHARED_DIRECTORY
             name: mypvc
       volumes:
         - name: mypvc
-          persistentVolumeClaim:                       # ✅ Fix indentation
-            claimName: mypvc
+          emptyDir: {}                                 # ✅ Use emptyDir for simplicity
 
 
 
