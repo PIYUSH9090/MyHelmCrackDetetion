@@ -26,12 +26,11 @@ spec:
           privileged: true
         env:
           - name: SHARED_DIRECTORY
-            value: "/export"   # 👈 this is required
+            value: "/export"
         volumeMounts:
           - mountPath: /export
             name: mypvc
       volumes:
         - name: mypvc
-          emptyDir: {}
           persistentVolumeClaim:
             claimName: mypvc
