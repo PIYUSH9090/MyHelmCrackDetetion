@@ -1,25 +1,20 @@
-# Use Python 3.8 slim bookworm
+# Use Python 3.8 slim (Bookworm)
 FROM python:3.8-slim-bookworm
 
-# Working directory
+# Set working directory
 WORKDIR /app
 
-# Install system dependencies for OpenCV
+# Install minimal system library dependencies
 RUN apt-get update && apt-get install -y \
     libglib2.0-0 \
-    libglib2.0-dev \
-    && rm -rf /var/lib/apt/lists/*
+  && rm -rf /var/lib/apt/lists/*
 
-# Install Python packages with headless OpenCV
-RUN pip3 install opencv-python-headless  # ✅ Use headless version
-RUN pip3 install numpy
-
-# Copy requirements and install dependencies
-COPY requirements.txt /app
-RUN pip install -r requirements.txt
+# Copy requirements and install Python dependencies
+COPY requirements.txt /app/
+RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy application code
-COPY . /app
+COPY crackDetection.py /app/
 
 # Run the application
-CMD ["python", "crackDetection.py"]
+CMD ["gunicorn", "--bind", "0.0.0.0:8081", "crackDetection:app"]
