@@ -1,21 +1,25 @@
-# Docker will install python
-FROM python:3.8.10
+# Use Python 3.8 slim bookworm
+FROM python:3.8-slim-bookworm
 
-# Now working directory is app 
+# Working directory
 WORKDIR /app
 
-# Installing some useful libraries
-RUN apt update -y
-RUN apt install -y libgl1-mesa-glx
-RUN pip3 install opencv-python
-RUN pip3 install opencv-contrib-python
+# Install system dependencies for OpenCV
+RUN apt-get update && apt-get install -y \
+    libglib2.0-0 \
+    libglib2.0-dev \
+    && rm -rf /var/lib/apt/lists/*
 
+# Install Python packages with headless OpenCV
+RUN pip3 install opencv-python-headless  # ✅ Use headless version
+RUN pip3 install numpy
+
+# Copy requirements and install dependencies
 COPY requirements.txt /app
-# Installing dependences from requirements.txt
 RUN pip install -r requirements.txt
 
-# Then data will cpoied from current to app directory
+# Copy application code
 COPY . /app
 
-# It will run the python program on this server($PORT) - we can change it to any port but not 80 because it is already used by ingress
-CMD python crackDetection.py runserver 0.0.0.0:8081
+# Run the application
+CMD ["python", "crackDetection.py"]
