@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
       - name: nfs-server
-        image: gcr.io/google_containers/volume-nfs:0.8
+        image: itsthenetwork/nfs-server-alpine:latest  # ✅ Replace deprecated image
         ports:
           - name: nfs
             containerPort: 2049
@@ -24,13 +24,17 @@ spec:
             containerPort: 111
         securityContext:
           privileged: true
+        env:
+          - name: SHARED_DIRECTORY
+            value: "/exports"                          # ✅ Add required environment variable
         volumeMounts:
-          - mountPath: /exports
+          - mountPath: /exports                        # ✅ Keep your /exports path
             name: mypvc
       volumes:
         - name: mypvc
-          persistentVolumeClaim:
-          claimName: mypvc
+          persistentVolumeClaim:                       # ✅ Fix indentation
+            claimName: mypvc
+
 
 
 
