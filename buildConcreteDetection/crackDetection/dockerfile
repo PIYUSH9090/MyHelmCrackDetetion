@@ -2,20 +2,34 @@ FROM python:3.8-slim-bookworm
 
 WORKDIR /app
 
-# Install system dependencies
+# Install optimized system dependencies
 RUN apt-get update && apt-get install -y \
     libglib2.0-0 \
+    libjpeg-dev \
+    libpng-dev \
+    libtiff-dev \
+    libavcodec-dev \
+    libavformat-dev \
+    libswscale-dev \
+    libgtk2.0-dev \
+    libcanberra-gtk-module \
+    libxrandr2 \
+    libtbb-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy requirements and install Python dependencies
+# Copy requirements and install
 COPY requirements.txt /app/
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Create necessary directories
+# Create directories
 RUN mkdir -p /app/uploads/images /app/uploads/images/completed
 
-# Copy application code
+# Copy application
 COPY crackDetection.py /app/
 
-# Run the application
+# Set environment variables for optimization
+ENV OPENCV_LOG_LEVEL=ERROR
+ENV OMP_NUM_THREADS=4
+
 CMD ["python", "crackDetection.py"]
+
