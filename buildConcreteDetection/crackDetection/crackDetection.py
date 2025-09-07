@@ -3,19 +3,16 @@ import cv2
 import glob
 import os, shutil
 import logging, time
-import multiprocessing
-from multiprocessing import Pool, cpu_count
 from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import cpu_count
 
 # Configure logging
 logging.basicConfig(filename="error.log", level=logging.INFO)
 
-def identifyCrack(args):
+def identifyCrack_single(inputFolder, outputFolder, inputImage):
     """
-    Process a single image - optimized for multiprocessing
+    Single image processing (your original optimized function)
     """
-    inputFolder, outputFolder, inputImage = args
-    
     try:
         # Read the cracked sample image
         img_path = os.path.join(inputFolder, inputImage)
@@ -23,36 +20,38 @@ def identifyCrack(args):
         
         if img is None:
             logging.error(f"Could not read image: {img_path}")
-            return None, inputImage
+            return None
             
         logging.info(f"Processing image: {inputImage}")
         
-        # Convert to grayscale
+        # Convert into gray scale
         gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
 
-        # Image processing (optimized)
+        # Image processing (smoothing)
         blur = cv2.blur(gray, (3, 3))
-        
+
         # Apply logarithmic transform
         img_log = (np.log(blur + 1) / (np.log(1 + np.max(blur)))) * 255
         img_log = np.array(img_log, dtype=np.uint8)
 
-        # Bilateral filter
+        # Image smoothing: bilateral filter
         bilateral = cv2.bilateralFilter(img_log, 5, 75, 75)
 
         # Canny Edge Detection
         edges = cv2.Canny(bilateral, 100, 200)
 
-        # Morphological Closing
+        # Morphological Closing Operator
         kernel = np.ones((5, 5), np.uint8)
         closing = cv2.morphologyEx(edges, cv2.MORPH_CLOSE, kernel)
 
-        # ORB feature detection
+        # Create feature detecting method
         orb = cv2.ORB_create(nfeatures=1500)
+
+        # Make featured Image
         keypoints, descriptors = orb.detectAndCompute(closing, None)
         featuredImg = cv2.drawKeypoints(closing, keypoints, None)
 
-        # Save processed image
+        # Create an output image
         f = inputImage.replace(".", "-processed.")
         output_path = os.path.join(outputFolder, f)
         cv2.imwrite(output_path, featuredImg)
@@ -60,34 +59,62 @@ def identifyCrack(args):
         # Move original image
         shutil.move(img_path, os.path.join(outputFolder, inputImage))
 
-        return f, inputImage
+        return f
     except Exception as e:
         logging.error(f"Error processing {inputImage}: {str(e)}")
-        return None, inputImage
+        return None
 
-def process_images_batch(inputFolder, outputFolder, image_files, max_workers=None):
+def identifyCrack_multi(args):
     """
-    Process multiple images using multiprocessing
+    Multiprocessing wrapper
     """
-    if max_workers is None:
-        max_workers = min(cpu_count(), len(image_files))
+    inputFolder, outputFolder, inputImage = args
+    result = identifyCrack_single(inputFolder, outputFolder, inputImage)
+    return result, inputImage
+
+def process_images_smart(inputFolder, outputFolder, files):
+    """
+    Smart processing: Use multiprocessing only when beneficial
+    """
+    # Threshold for using multiprocessing (tune based on your needs)
+    MIN_IMAGES_FOR_MULTIPROCESSING = 4
     
-    # Prepare arguments for multiprocessing
-    args_list = [(inputFolder, outputFolder, img) for img in image_files]
-    
-    processed_images = []
-    
-    with ProcessPoolExecutor(max_workers=max_workers) as executor:
-        results = executor.map(identifyCrack, args_list)
+    if len(files) < MIN_IMAGES_FOR_MULTIPROCESSING:
+        # Use sequential processing for small batches
+        print(f"Processing {len(files)} images sequentially...")
+        processed = []
         
-        for result, original_name in results:
+        for imageName in files:
+            print(f"Processing: {imageName}")
+            result = identifyCrack_single(inputFolder, outputFolder, imageName)
+            
             if result:
-                processed_images.append(result)
-                print(f"✓ Processed: {original_name} -> {result}")
+                processed.append(result)
+                print(f"✓ Processed: {imageName} -> {result}")
             else:
-                print(f"✗ Failed: {original_name}")
+                print(f"✗ Failed: {imageName}")
+        
+        return processed
     
-    return processed_images
+    else:
+        # Use multiprocessing for larger batches
+        print(f"Processing {len(files)} images with multiprocessing...")
+        max_workers = min(cpu_count(), len(files), 4)  # Limit max workers
+        
+        args_list = [(inputFolder, outputFolder, img) for img in files]
+        processed = []
+        
+        with ProcessPoolExecutor(max_workers=max_workers) as executor:
+            results = executor.map(identifyCrack_multi, args_list)
+            
+            for result, original_name in results:
+                if result:
+                    processed.append(result)
+                    print(f"✓ Processed: {original_name} -> {result}")
+                else:
+                    print(f"✗ Failed: {original_name}")
+        
+        return processed
 
 def main():
     inputFolder = 'uploads/images'
@@ -100,26 +127,25 @@ def main():
     # Enable OpenCV optimizations
     cv2.setUseOptimized(True)
     
-    logging.info("Starting optimized crack detection service...")
-    print(f"Crack detection service started with {cpu_count()} CPU cores")
-    print("Monitoring for images...")
+    logging.info("Starting crack detection service...")
+    print("Crack detection service started. Monitoring for images...")
     
     while True:
         try:
-            # Get image files
+            # Get image files (same as your original)
             files = [f for f in os.listdir(inputFolder) 
                     if os.path.isfile(os.path.join(inputFolder, f)) 
                     and f.lower().endswith(('.png', '.jpg', '.jpeg', '.bmp', '.tiff'))]
             
             if not files:
                 print("No images found. Waiting...")
-                time.sleep(30)  # Reduced wait time
+                time.sleep(60)  # Keep original 60s wait
             else:
                 print(f"Found {len(files)} images to process")
                 start_time = time.time()
                 
-                # Process images in parallel
-                processed_images = process_images_batch(inputFolder, outputFolder, files)
+                # Smart processing decision
+                processed_images = process_images_smart(inputFolder, outputFolder, files)
                 
                 end_time = time.time()
                 processing_time = end_time - start_time
@@ -127,7 +153,7 @@ def main():
                 if processed_images:
                     print(f"✓ Completed {len(processed_images)} images in {processing_time:.2f} seconds")
                     print(f"✓ Average: {processing_time/len(processed_images):.2f} seconds per image")
-                    logging.info(f"Batch processed {len(processed_images)} images in {processing_time:.2f}s")
+                    logging.info(f"Processed {len(processed_images)} images in {processing_time:.2f}s")
                 
         except Exception as e:
             logging.error(f"Error in main loop: {str(e)}")
@@ -136,8 +162,6 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
 
 
 
