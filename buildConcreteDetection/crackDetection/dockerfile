@@ -1,18 +1,44 @@
-FROM python:3.8-slim-bullseye
+FROM python:3.8.10
 
 WORKDIR /app
 
-# Install only what's absolutely necessary
-RUN apt-get update && apt-get install -y \
-    libglib2.0-0 \
-    && rm -rf /var/lib/apt/lists/*
+# System info
+RUN echo "=== SYSTEM INFO ===" && \
+    cat /etc/os-release && \
+    lscpu && \
+    free -h
 
-# Copy and install requirements
-COPY requirements.txt /app/
-RUN pip install --no-cache-dir -r requirements.txt
+# Install exactly as your original
+RUN apt update -y && \
+    apt install -y libgl1-mesa-glx && \
+    pip3 install opencv-python opencv-contrib-python numpy
 
-# Copy application
 COPY crackDetection.py /app/
 
-# Run the application
 CMD ["python", "crackDetection.py"]
+
+
+
+
+
+
+
+
+# FROM python:3.8-slim-bullseye
+
+# WORKDIR /app
+
+# # Install only what's absolutely necessary
+# RUN apt-get update && apt-get install -y \
+#     libglib2.0-0 \
+#     && rm -rf /var/lib/apt/lists/*
+
+# # Copy and install requirements
+# COPY requirements.txt /app/
+# RUN pip install --no-cache-dir -r requirements.txt
+
+# # Copy application
+# COPY crackDetection.py /app/
+
+# # Run the application
+# CMD ["python", "crackDetection.py"]
