@@ -1,23 +1,24 @@
-FROM python:3.8.10
+# Use Bullseye instead of broken Buster
+FROM python:3.8-bullseye
 
 WORKDIR /app
 
-# System info
+# System info for debugging
 RUN echo "=== SYSTEM INFO ===" && \
     cat /etc/os-release && \
-    lscpu && \
-    free -h
+    python --version
 
-# Install exactly as your original
+# Install system dependencies
 RUN apt update -y && \
     apt install -y libgl1-mesa-glx && \
-    pip3 install opencv-python opencv-contrib-python numpy
+    rm -rf /var/lib/apt/lists/*
+
+# Install Python packages
+RUN pip3 install opencv-python opencv-contrib-python numpy
 
 COPY crackDetection.py /app/
 
 CMD ["python", "crackDetection.py"]
-
-
 
 
 
