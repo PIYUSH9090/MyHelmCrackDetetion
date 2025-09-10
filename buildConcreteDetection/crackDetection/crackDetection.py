@@ -3,139 +3,78 @@ import cv2
 import glob
 import os, shutil
 import logging, time
-import sys
 
 logging.basicConfig(filename="error.log", level=logging.INFO)
 
 def identifyCrack(inputFolder, outputFolder, inputImage):
     try:
-        step_times = {}
-        start_total = time.time()
-        
-        # Step 1: Read image
-        step_start = time.time()
+        # read a cracked sample image
         img = cv2.imread(inputFolder + '/' + inputImage)
-        step_times['read_image'] = time.time() - step_start
-        
-        if img is None:
-            logging.error(f"Could not read image: {inputImage}")
-            return None
-            
-        logging.info(f"Processing image: {inputImage}")
-        print(f"Image shape: {img.shape}")
-        
-        # Step 2: Convert to grayscale
-        step_start = time.time()
+        logging.info(img)
+        logging.info(cv2)
+        # Convert into gray scale
         gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-        step_times['grayscale'] = time.time() - step_start
 
-        # Step 3: Blur
-        step_start = time.time()
+        # Image processing (smoothing)
+        # Averaging
         blur = cv2.blur(gray, (3, 3))
-        step_times['blur'] = time.time() - step_start
 
-        # Step 4: Logarithmic transform
-        step_start = time.time()
+        # Apply logarithmic transform
         img_log = (np.log(blur + 1) / (np.log(1 + np.max(blur)))) * 255
+
+        # Specify the data type
         img_log = np.array(img_log, dtype=np.uint8)
-        step_times['log_transform'] = time.time() - step_start
 
-        # Step 5: Bilateral filter (OFTEN THE SLOWEST)
-        step_start = time.time()
+        # Image smoothing: bilateral filter
         bilateral = cv2.bilateralFilter(img_log, 5, 75, 75)
-        step_times['bilateral'] = time.time() - step_start
 
-        # Step 6: Canny edges
-        step_start = time.time()
+        # Canny Edge Detection
         edges = cv2.Canny(bilateral, 100, 200)
-        step_times['canny'] = time.time() - step_start
 
-        # Step 7: Morphological closing
-        step_start = time.time()
+        # Morphological Closing Operator
         kernel = np.ones((5, 5), np.uint8)
         closing = cv2.morphologyEx(edges, cv2.MORPH_CLOSE, kernel)
-        step_times['morphology'] = time.time() - step_start
 
-        # Step 8: ORB features (OFTEN SLOW)
-        step_start = time.time()
+        # Create feature detecting method
         orb = cv2.ORB_create(nfeatures=1500)
+
+        # Make featured Image
         keypoints, descriptors = orb.detectAndCompute(closing, None)
-        step_times['orb_features'] = time.time() - step_start
-
-        # Step 9: Draw keypoints
-        step_start = time.time()
         featuredImg = cv2.drawKeypoints(closing, keypoints, None)
-        step_times['draw_keypoints'] = time.time() - step_start
 
-        # Step 10: Save image
-        step_start = time.time()
+        # Create an output image
         f = inputImage.replace(".", "-processed.")
         cv2.imwrite(outputFolder + '/' + f, featuredImg)
-        step_times['save_image'] = time.time() - step_start
-        
-        # Step 11: Move file
-        step_start = time.time()
         shutil.move(inputFolder + '/' + inputImage, outputFolder + '/' + inputImage)
-        step_times['move_file'] = time.time() - step_start
 
-        total_time = time.time() - start_total
-        
-        # Print detailed timing
-        print(f"\n=== TIMING BREAKDOWN for {inputImage} ===")
-        print(f"Total time: {total_time:.3f}s")
-        for step, duration in step_times.items():
-            percentage = (duration / total_time) * 100
-            print(f"{step}: {duration:.3f}s ({percentage:.1f}%)")
-        print("=" * 50)
-        
         return f
     except Exception as e:
         logging.error(e)
-        print(f"Error processing {inputImage}: {str(e)}")
-        return None
-
-# Print system info
-print(f"Python version: {sys.version}")
-print(f"OpenCV version: {cv2.__version__}")
-print(f"NumPy version: {np.__version__}")
-print(f"OpenCV optimizations enabled: {cv2.useOptimized()}")
-
-# Enable all optimizations
-cv2.setUseOptimized(True)
-print(f"OpenCV optimizations after enable: {cv2.useOptimized()}")
 
 inputFolder = 'uploads/images'
 outputFolder = 'uploads/images/completed'
-
-print("Starting crack detection with detailed timing...")
-
 while 1:
     inputPathsData = []
     outputPathsData = []
     files = [f for f in os.listdir('./' + inputFolder) if os.path.isfile(os.path.join('./' + inputFolder, f))]
-    
     if not os.path.isdir('uploads/images/completed'):
         os.mkdir('uploads/images/completed')
     
     if not files:
-        print("No images found. Waiting...")
         time.sleep(60)
     else:
-        print(f"\nFound {len(files)} images to process")
-        batch_start = time.time()
-        
         for imageName in files:
-            print(f"\nProcessing: {imageName}")
             optImg = identifyCrack(inputFolder, outputFolder, imageName)
             if optImg:
                 inputPathsData.append(outputFolder + '/' + imageName)
                 outputPathsData.append(outputFolder + '/' + optImg)
-        
-        batch_time = time.time() - batch_start
-        print(f"\nBATCH COMPLETE: {len(files)} images in {batch_time:.3f}s")
-        print(f"Average per image: {batch_time/len(files):.3f}s")
         print(outputPathsData)
         logging.info(outputPathsData)
+
+
+
+
+
 
 
 
