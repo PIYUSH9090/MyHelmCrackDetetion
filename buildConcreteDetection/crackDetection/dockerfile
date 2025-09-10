@@ -1,25 +1,33 @@
-# Use Bullseye instead of broken Buster
-FROM python:3.8-bullseye
+# 1. Start from CUDA-enabled base
+FROM nvidia/cuda:11.7.1-cudnn8-runtime-ubuntu20.04
 
+# 2. Install system dependencies
+RUN apt-get update && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y \
+      python3-pip python3-dev \
+      libgl1-mesa-glx \
+      pkg-config \
+      libopencv-dev \
+      && rm -rf /var/lib/apt/lists/*
+
+# 3. Install Python packages
+RUN pip3 install --no-cache-dir \
+    numpy \
+    flask \
+    flask-restful \
+    gunicorn \
+    # Install OpenCV with CUDA bindings
+    opencv-python-headless==4.7.0.72
+
+# 4. Copy application code
 WORKDIR /app
+COPY crackDetection.py requirements.txt ./
 
-# System info for debugging
-RUN echo "=== SYSTEM INFO ===" && \
-    cat /etc/os-release && \
-    python --version
+# 5. Expose port (optional)
+EXPOSE 8081
 
-# Install system dependencies
-RUN apt update -y && \
-    apt install -y libgl1-mesa-glx && \
-    rm -rf /var/lib/apt/lists/*
-
-# Install Python packages
-RUN pip3 install opencv-python opencv-contrib-python numpy
-
-COPY crackDetection.py /app/
-
-CMD ["python", "crackDetection.py"]
-
+# 6. Run the service
+CMD ["python3", "crackDetection.py"]
 
 
 

@@ -1,75 +1,92 @@
 import numpy as np
 import cv2
-import glob
-import os, shutil
-import logging, time
+import os, shutil, logging, time
 
+# Configure logging
 logging.basicConfig(filename="error.log", level=logging.INFO)
 
-def identifyCrack(inputFolder, outputFolder, inputImage):
-    try:
-        # read a cracked sample image
-        img = cv2.imread(inputFolder + '/' + inputImage)
-        logging.info(img)
-        logging.info(cv2)
-        # Convert into gray scale
-        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+# Ensure CUDA is available
+if not cv2.cuda.getCudaEnabledDeviceCount():
+    raise RuntimeError("No CUDA-enabled GPU detected")
 
-        # Image processing (smoothing)
-        # Averaging
-        blur = cv2.blur(gray, (3, 3))
+def identifyCrack_cuda(inputFolder, outputFolder, imageName):
+    img_path = f"{inputFolder}/{imageName}"
+    img_cpu = cv2.imread(img_path)
+    if img_cpu is None:
+        logging.error(f"Cannot read: {img_path}")
+        return None
 
-        # Apply logarithmic transform
-        img_log = (np.log(blur + 1) / (np.log(1 + np.max(blur)))) * 255
+    # Upload to GPU
+    gpu_img = cv2.cuda_GpuMat()
+    gpu_img.upload(img_cpu)
 
-        # Specify the data type
-        img_log = np.array(img_log, dtype=np.uint8)
+    # Grayscale
+    gpu_gray = cv2.cuda.cvtColor(gpu_img, cv2.COLOR_BGR2GRAY)
 
-        # Image smoothing: bilateral filter
-        bilateral = cv2.bilateralFilter(img_log, 5, 75, 75)
+    # Blur
+    gpu_blur = cv2.cuda.blur(gpu_gray, (3,3))
 
-        # Canny Edge Detection
-        edges = cv2.Canny(bilateral, 100, 200)
+    # Log transform (on CPU due to lack of CUDA log)
+    blur_cpu = gpu_blur.download()
+    img_log = (np.log(blur_cpu + 1) / np.log(1 + np.max(blur_cpu))) * 255
+    gpu_log = cv2.cuda_GpuMat()
+    gpu_log.upload(img_log.astype(np.uint8))
 
-        # Morphological Closing Operator
-        kernel = np.ones((5, 5), np.uint8)
-        closing = cv2.morphologyEx(edges, cv2.MORPH_CLOSE, kernel)
+    # Bilateral filter
+    gpu_bilat = cv2.cuda.bilateralFilter(gpu_log, 5, 75, 75)
 
-        # Create feature detecting method
-        orb = cv2.ORB_create(nfeatures=1500)
+    # Canny
+    gpu_edges = cv2.cuda.createCannyEdgeDetector(100,200).detect(gpu_bilat)
 
-        # Make featured Image
-        keypoints, descriptors = orb.detectAndCompute(closing, None)
-        featuredImg = cv2.drawKeypoints(closing, keypoints, None)
+    # Morphology
+    kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (5,5))
+    gpu_closing = cv2.cuda.createMorphologyFilter(
+        cv2.MORPH_CLOSE, cv2.CV_8UC1, kernel
+    ).apply(gpu_edges)
 
-        # Create an output image
-        f = inputImage.replace(".", "-processed.")
-        cv2.imwrite(outputFolder + '/' + f, featuredImg)
-        shutil.move(inputFolder + '/' + inputImage, outputFolder + '/' + inputImage)
+    # Download for ORB
+    closing = gpu_closing.download()
 
-        return f
-    except Exception as e:
-        logging.error(e)
+    # ORB on CPU
+    orb = cv2.ORB_create(nfeatures=1500)
+    kps, desc = orb.detectAndCompute(closing, None)
+    featured = cv2.drawKeypoints(closing, kps, None)
 
-inputFolder = 'uploads/images'
-outputFolder = 'uploads/images/completed'
-while 1:
-    inputPathsData = []
-    outputPathsData = []
-    files = [f for f in os.listdir('./' + inputFolder) if os.path.isfile(os.path.join('./' + inputFolder, f))]
-    if not os.path.isdir('uploads/images/completed'):
-        os.mkdir('uploads/images/completed')
-    
-    if not files:
-        time.sleep(60)
-    else:
-        for imageName in files:
-            optImg = identifyCrack(inputFolder, outputFolder, imageName)
-            if optImg:
-                inputPathsData.append(outputFolder + '/' + imageName)
-                outputPathsData.append(outputFolder + '/' + optImg)
-        print(outputPathsData)
-        logging.info(outputPathsData)
+    # Save and move
+    out_name = imageName.replace(".", "-processed.")
+    cv2.imwrite(f"{outputFolder}/{out_name}", featured)
+    shutil.move(img_path, f"{outputFolder}/{imageName}")
+
+    return out_name
+
+def main():
+    in_dir  = "uploads/images"
+    out_dir = "uploads/images/completed"
+    os.makedirs(in_dir,  exist_ok=True)
+    os.makedirs(out_dir, exist_ok=True)
+
+    logging.info("Starting GPU-accelerated crack detection")
+    print("GPU Count:", cv2.cuda.getCudaEnabledDeviceCount())
+
+    while True:
+        files = [f for f in os.listdir(in_dir)
+                 if os.path.isfile(f"{in_dir}/{f}")]
+        if not files:
+            time.sleep(10)
+            continue
+
+        start = time.time()
+        processed = []
+        for name in files:
+            out = identifyCrack_cuda(in_dir, out_dir, name)
+            if out:
+                processed.append(out)
+        elapsed = time.time() - start
+
+        print(f"Processed {len(processed)} images in {elapsed:.2f}s "
+              f"({elapsed/len(processed):.2f}s each)")
+        logging.info(f"{processed} in {elapsed:.2f}s")
+
 
 
 
