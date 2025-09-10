@@ -1,23 +1,30 @@
-FROM python:3.8-slim-bookworm
+# Use Python 3.8 with Debian Bullseye (newer, supported version)
+FROM python:3.8-slim-bullseye
 
+# Set working directory
 WORKDIR /app
 
-# Install only essential system dependencies
+# Update package lists and install dependencies
 RUN apt-get update && apt-get install -y \
+    libgl1-mesa-glx \
     libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy requirements and install
+# Install Python packages
+RUN pip3 install --no-cache-dir \
+    opencv-python-headless==4.8.1.78 \
+    numpy
+
+# Copy requirements and install dependencies
 COPY requirements.txt /app/
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Create directories
+# Create necessary directories
 RUN mkdir -p /app/uploads/images /app/uploads/images/completed
 
-# Copy application
+# Copy application code
 COPY crackDetection.py /app/
 
-# Set environment variables
-ENV OPENCV_LOG_LEVEL=ERROR
-
+# Fix the CMD (remove invalid arguments)
 CMD ["python", "crackDetection.py"]
+
