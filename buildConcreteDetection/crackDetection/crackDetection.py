@@ -1,91 +1,142 @@
-import numpy as np
 import cv2
-import os, shutil, logging, time
+import math
+import numpy as np
+import scipy.ndimage
+import os
+import glob
 
-# Configure logging
-logging.basicConfig(filename="error.log", level=logging.INFO)
+def orientated_non_max_suppression(mag, ang):
+    """
+    Applies orientated non-maximal suppression to the gradient magnitude.
+    This suppresses pixels that are not local maxima along the gradient direction.
+    
+    Args:
+        mag (np.array): Gradient magnitude image.
+        ang (np.array): Gradient angle image.
+        
+    Returns:
+        np.array: The magnitude image after non-maximal suppression.
+    """
+    ang_quant = np.round(ang / (np.pi/4)) % 4
+    winE = np.array([[0, 0, 0], [1, 1, 1], [0, 0, 0]])
+    winSE = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1]])
+    winS = np.array([[0, 1, 0], [0, 1, 0], [0, 1, 0]])
+    winSW = np.array([[0, 0, 1], [0, 1, 0], [1, 0, 0]])
 
-# Ensure CUDA is available
-if not cv2.cuda.getCudaEnabledDeviceCount():
-    raise RuntimeError("No CUDA-enabled GPU detected")
+    magE = non_max_suppression(mag, winE)
+    magSE = non_max_suppression(mag, winSE)
+    magS = non_max_suppression(mag, winS)
+    magSW = non_max_suppression(mag, winSW)
 
-def identifyCrack_cuda(inputFolder, outputFolder, imageName):
-    img_path = f"{inputFolder}/{imageName}"
-    img_cpu = cv2.imread(img_path)
-    if img_cpu is None:
-        logging.error(f"Cannot read: {img_path}")
+    mag[ang_quant == 0] = magE[ang_quant == 0]
+    mag[ang_quant == 1] = magSE[ang_quant == 1]
+    mag[ang_quant == 2] = magS[ang_quant == 2]
+    mag[ang_quant == 3] = magSW[ang_quant == 3]
+    return mag
+
+def non_max_suppression(data, win):
+    """
+    Performs non-maximal suppression on a 2D array.
+    
+    Args:
+        data (np.array): Input image data.
+        win (np.array): The footprint (window) for the maximum filter.
+        
+    Returns:
+        np.array: The data with non-maxima suppressed (set to 0).
+    """
+    data_max = scipy.ndimage.filters.maximum_filter(data, footprint=win, mode='constant')
+    data_max[data != data_max] = 0
+    return data_max
+
+def process_image(image_path, with_nmsup=True):
+    """
+    Processes a single image file to detect cracks and edges.
+    
+    Args:
+        image_path (str): The full path to the image file.
+        with_nmsup (bool): Whether to apply non-maximal suppression.
+        
+    Returns:
+        np.array: The processed image as a NumPy array.
+    """
+    print(f"Processing {os.path.basename(image_path)}...")
+    
+    gray_image = cv2.imread(image_path, 0)
+    
+    if gray_image is None:
+        print(f"Warning: Could not read image at {image_path}. Skipping.")
         return None
 
-    # Upload to GPU
-    gpu_img = cv2.cuda_GpuMat()
-    gpu_img.upload(img_cpu)
+    fudgefactor = 1.3
+    sigma = 21
+    kernel_size = 2 * math.ceil(2 * sigma) + 1
 
-    # Grayscale
-    gpu_gray = cv2.cuda.cvtColor(gpu_img, cv2.COLOR_BGR2GRAY)
+    gray_image = gray_image / 255.0
+    blur = cv2.GaussianBlur(gray_image, (kernel_size, kernel_size), sigma)
+    gray_image = cv2.subtract(gray_image, blur)
 
-    # Blur
-    gpu_blur = cv2.cuda.blur(gpu_gray, (3,3))
+    sobelx = cv2.Sobel(gray_image, cv2.CV_64F, 1, 0, ksize=3)
+    sobely = cv2.Sobel(gray_image, cv2.CV_64F, 0, 1, ksize=3)
+    mag = np.hypot(sobelx, sobely)
+    ang = np.arctan2(sobely, sobelx)
 
-    # Log transform (on CPU due to lack of CUDA log)
-    blur_cpu = gpu_blur.download()
-    img_log = (np.log(blur_cpu + 1) / np.log(1 + np.max(blur_cpu))) * 255
-    gpu_log = cv2.cuda_GpuMat()
-    gpu_log.upload(img_log.astype(np.uint8))
+    threshold = 4 * fudgefactor * np.mean(mag)
+    mag[mag < threshold] = 0
 
-    # Bilateral filter
-    gpu_bilat = cv2.cuda.bilateralFilter(gpu_log, 5, 75, 75)
+    if with_nmsup:
+        mag = orientated_non_max_suppression(mag, ang)
+        mag[mag > 0] = 255
+        mag = mag.astype(np.uint8)
+        
+    else:
+        mag = cv2.normalize(mag, None, 0, 255, cv2.NORM_MINMAX)
 
-    # Canny
-    gpu_edges = cv2.cuda.createCannyEdgeDetector(100,200).detect(gpu_bilat)
-
-    # Morphology
-    kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (5,5))
-    gpu_closing = cv2.cuda.createMorphologyFilter(
-        cv2.MORPH_CLOSE, cv2.CV_8UC1, kernel
-    ).apply(gpu_edges)
-
-    # Download for ORB
-    closing = gpu_closing.download()
-
-    # ORB on CPU
-    orb = cv2.ORB_create(nfeatures=1500)
-    kps, desc = orb.detectAndCompute(closing, None)
-    featured = cv2.drawKeypoints(closing, kps, None)
-
-    # Save and move
-    out_name = imageName.replace(".", "-processed.")
-    cv2.imwrite(f"{outputFolder}/{out_name}", featured)
-    shutil.move(img_path, f"{outputFolder}/{imageName}")
-
-    return out_name
+    kernel = np.ones((5, 5), np.uint8)
+    result = cv2.morphologyEx(mag, cv2.MORPH_CLOSE, kernel)
+    
+    return result
 
 def main():
-    in_dir  = "uploads/images"
-    out_dir = "uploads/images/completed"
-    os.makedirs(in_dir,  exist_ok=True)
-    os.makedirs(out_dir, exist_ok=True)
+    """
+    Main function to handle batch processing of images.
+    """
+    input_folder = 'uploads/images/'
+    output_folder = 'uploads/images/completed/'
 
-    logging.info("Starting GPU-accelerated crack detection")
-    print("GPU Count:", cv2.cuda.getCudaEnabledDeviceCount())
+    # Create the output directory if it doesn't exist
+    if not os.path.exists(output_folder):
+        print(f"Creating output directory: {output_folder}")
+        os.makedirs(output_folder)
 
-    while True:
-        files = [f for f in os.listdir(in_dir)
-                 if os.path.isfile(f"{in_dir}/{f}")]
-        if not files:
-            time.sleep(10)
-            continue
+    # Get a list of all image files in the input folder
+    image_files = glob.glob(os.path.join(input_folder, '*.*'))
 
-        start = time.time()
-        processed = []
-        for name in files:
-            out = identifyCrack_cuda(in_dir, out_dir, name)
-            if out:
-                processed.append(out)
-        elapsed = time.time() - start
+    if not image_files:
+        print(f"No images found in the input folder: {input_folder}")
+        return
 
-        print(f"Processed {len(processed)} images in {elapsed:.2f}s "
-              f"({elapsed/len(processed):.2f}s each)")
-        logging.info(f"{processed} in {elapsed:.2f}s")
+    # Process each image in the folder
+    for image_path in image_files:
+        # Check if the file is an image by trying to read it with OpenCV
+        try:
+            # Process the image
+            processed_image = process_image(image_path)
+            
+            if processed_image is not None:
+                # Construct the output path
+                filename = os.path.basename(image_path)
+                output_path = os.path.join(output_folder, filename)
+                
+                # Save the processed image
+                cv2.imwrite(output_path, processed_image)
+                print(f"Saved processed image to {output_path}")
+
+        except Exception as e:
+            print(f"An error occurred while processing {image_path}: {e}")
+
+if __name__ == "__main__":
+    main()
 
 
 
@@ -96,299 +147,66 @@ def main():
 
 
 
-# import numpy as np
+
+
+# import os
 # import cv2
-# import glob
-# import os, shutil
-# import logging, time
-# from concurrent.futures import ProcessPoolExecutor
-# from multiprocessing import cpu_count
+# from flask import Flask, request, render_template, send_from_directory
 
-# # Configure logging
-# logging.basicConfig(filename="error.log", level=logging.INFO)
+# app = Flask(__name__)
 
-# def identifyCrack_single(inputFolder, outputFolder, inputImage):
-#     """
-#     Single image processing (your original optimized function)
-#     """
-#     try:
-#         # Read the cracked sample image
-#         img_path = os.path.join(inputFolder, inputImage)
-#         img = cv2.imread(img_path)
-        
-#         if img is None:
-#             logging.error(f"Could not read image: {img_path}")
-#             return None
-            
-#         logging.info(f"Processing image: {inputImage}")
-        
-#         # Convert into gray scale
-#         gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+# # Folder structure
+# UPLOAD_FOLDER = "uploads/images"
+# COMPLETED_FOLDER = os.path.join(UPLOAD_FOLDER, "completed")
 
-#         # Image processing (smoothing)
-#         blur = cv2.blur(gray, (3, 3))
+# # Ensure directories exist
+# os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+# os.makedirs(COMPLETED_FOLDER, exist_ok=True)
 
-#         # Apply logarithmic transform
-#         img_log = (np.log(blur + 1) / (np.log(1 + np.max(blur)))) * 255
-#         img_log = np.array(img_log, dtype=np.uint8)
 
-#         # Image smoothing: bilateral filter
-#         bilateral = cv2.bilateralFilter(img_log, 5, 75, 75)
+# def process_image(image_path, filename):
+#     """Apply OpenCV crack detection and save processed image in COMPLETED folder"""
+#     img = cv2.imread(image_path)
+#     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
 
-#         # Canny Edge Detection
-#         edges = cv2.Canny(bilateral, 100, 200)
+#     # Apply Canny edge detection
+#     edges = cv2.Canny(gray, 100, 200)
+#     edges_colored = cv2.cvtColor(edges, cv2.COLOR_GRAY2BGR)
 
-#         # Morphological Closing Operator
-#         kernel = np.ones((5, 5), np.uint8)
-#         closing = cv2.morphologyEx(edges, cv2.MORPH_CLOSE, kernel)
+#     # Overlay cracks on original image
+#     processed = cv2.addWeighted(img, 0.8, edges_colored, 1, 0)
 
-#         # Create feature detecting method
-#         orb = cv2.ORB_create(nfeatures=1500)
+#     # Rename file -> crack_01.png → crack_01-processed.png
+#     name, ext = os.path.splitext(filename)
+#     new_filename = f"{name}-processed{ext}"
+#     new_path = os.path.join(COMPLETED_FOLDER, new_filename)
 
-#         # Make featured Image
-#         keypoints, descriptors = orb.detectAndCompute(closing, None)
-#         featuredImg = cv2.drawKeypoints(closing, keypoints, None)
+#     cv2.imwrite(new_path, processed)
+#     return new_filename
 
-#         # Create an output image
-#         f = inputImage.replace(".", "-processed.")
-#         output_path = os.path.join(outputFolder, f)
-#         cv2.imwrite(output_path, featuredImg)
-        
-#         # Move original image
-#         shutil.move(img_path, os.path.join(outputFolder, inputImage))
 
-#         return f
-#     except Exception as e:
-#         logging.error(f"Error processing {inputImage}: {str(e)}")
-#         return None
+# @app.route("/", methods=["GET", "POST"])
+# def upload_file():
+#     if request.method == "POST":
+#         file = request.files["file"]
+#         if file:
+#             filepath = os.path.join(UPLOAD_FOLDER, file.filename)
+#             file.save(filepath)
 
-# def identifyCrack_multi(args):
-#     """
-#     Multiprocessing wrapper
-#     """
-#     inputFolder, outputFolder, inputImage = args
-#     result = identifyCrack_single(inputFolder, outputFolder, inputImage)
-#     return result, inputImage
+#             processed_filename = process_image(filepath, file.filename)
 
-# def process_images_smart(inputFolder, outputFolder, files):
-#     """
-#     Smart processing: Use multiprocessing only when beneficial
-#     """
-#     # Threshold for using multiprocessing (tune based on your needs)
-#     MIN_IMAGES_FOR_MULTIPROCESSING = 4
-    
-#     if len(files) < MIN_IMAGES_FOR_MULTIPROCESSING:
-#         # Use sequential processing for small batches
-#         print(f"Processing {len(files)} images sequentially...")
-#         processed = []
-        
-#         for imageName in files:
-#             print(f"Processing: {imageName}")
-#             result = identifyCrack_single(inputFolder, outputFolder, imageName)
-            
-#             if result:
-#                 processed.append(result)
-#                 print(f"✓ Processed: {imageName} -> {result}")
-#             else:
-#                 print(f"✗ Failed: {imageName}")
-        
-#         return processed
-    
-#     else:
-#         # Use multiprocessing for larger batches
-#         print(f"Processing {len(files)} images with multiprocessing...")
-#         max_workers = min(cpu_count(), len(files), 4)  # Limit max workers
-        
-#         args_list = [(inputFolder, outputFolder, img) for img in files]
-#         processed = []
-        
-#         with ProcessPoolExecutor(max_workers=max_workers) as executor:
-#             results = executor.map(identifyCrack_multi, args_list)
-            
-#             for result, original_name in results:
-#                 if result:
-#                     processed.append(result)
-#                     print(f"✓ Processed: {original_name} -> {result}")
-#                 else:
-#                     print(f"✗ Failed: {original_name}")
-        
-#         return processed
+#             return render_template(
+#                 "index.html",
+#                 filename=file.filename,
+#                 processed_filename=processed_filename,
+#             )
+#     return render_template("index.html")
 
-# def main():
-#     inputFolder = 'uploads/images'
-#     outputFolder = 'uploads/images/completed'
-    
-#     # Create directories
-#     os.makedirs(inputFolder, exist_ok=True)
-#     os.makedirs(outputFolder, exist_ok=True)
-    
-#     # Enable OpenCV optimizations
-#     cv2.setUseOptimized(True)
-    
-#     logging.info("Starting crack detection service...")
-#     print("Crack detection service started. Monitoring for images...")
-    
-#     while True:
-#         try:
-#             # Get image files (same as your original)
-#             files = [f for f in os.listdir(inputFolder) 
-#                     if os.path.isfile(os.path.join(inputFolder, f)) 
-#                     and f.lower().endswith(('.png', '.jpg', '.jpeg', '.bmp', '.tiff'))]
-            
-#             if not files:
-#                 print("No images found. Waiting...")
-#                 time.sleep(60)  # Keep original 60s wait
-#             else:
-#                 print(f"Found {len(files)} images to process")
-#                 start_time = time.time()
-                
-#                 # Smart processing decision
-#                 processed_images = process_images_smart(inputFolder, outputFolder, files)
-                
-#                 end_time = time.time()
-#                 processing_time = end_time - start_time
-                
-#                 if processed_images:
-#                     print(f"✓ Completed {len(processed_images)} images in {processing_time:.2f} seconds")
-#                     print(f"✓ Average: {processing_time/len(processed_images):.2f} seconds per image")
-#                     logging.info(f"Processed {len(processed_images)} images in {processing_time:.2f}s")
-                
-#         except Exception as e:
-#             logging.error(f"Error in main loop: {str(e)}")
-#             print(f"Error in main loop: {str(e)}")
-#             time.sleep(30)
+
+# @app.route("/uploads/<filename>")
+# def uploaded_file(filename):
+#     return send_from_directory(COMPLETED_FOLDER, filename)
+
 
 # if __name__ == "__main__":
-#     main()
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-# import numpy as np
-# import cv2
-# import glob
-# import os, shutil
-# import logging, time
-
-# # Configure logging
-# logging.basicConfig(filename="error.log", level=logging.INFO)
-
-# def identifyCrack(inputFolder, outputFolder, inputImage):
-#     try:
-#         # Read the cracked sample image
-#         img_path = os.path.join(inputFolder, inputImage)
-#         img = cv2.imread(img_path)
-        
-#         if img is None:
-#             logging.error(f"Could not read image: {img_path}")
-#             return None
-            
-#         logging.info(f"Processing image: {inputImage}")
-        
-#         # Convert into gray scale
-#         gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-
-#         # Image processing (smoothing)
-#         # Averaging
-#         blur = cv2.blur(gray, (3, 3))
-
-#         # Apply logarithmic transform
-#         img_log = (np.log(blur + 1) / (np.log(1 + np.max(blur)))) * 255
-
-#         # Specify the data type
-#         img_log = np.array(img_log, dtype=np.uint8)
-
-#         # Image smoothing: bilateral filter
-#         bilateral = cv2.bilateralFilter(img_log, 5, 75, 75)
-
-#         # Canny Edge Detection
-#         edges = cv2.Canny(bilateral, 100, 200)
-
-#         # Morphological Closing Operator
-#         kernel = np.ones((5, 5), np.uint8)
-#         closing = cv2.morphologyEx(edges, cv2.MORPH_CLOSE, kernel)
-
-#         # Create feature detecting method
-#         orb = cv2.ORB_create(nfeatures=1500)
-
-#         # Make featured Image
-#         keypoints, descriptors = orb.detectAndCompute(closing, None)
-#         featuredImg = cv2.drawKeypoints(closing, keypoints, None)
-
-#         # Create an output image
-#         f = inputImage.replace(".", "-processed.")
-#         output_path = os.path.join(outputFolder, f)
-#         cv2.imwrite(output_path, featuredImg)
-        
-#         # Move original image to completed folder
-#         shutil.move(img_path, os.path.join(outputFolder, inputImage))
-
-#         return f
-#     except Exception as e:
-#         logging.error(f"Error processing {inputImage}: {str(e)}")
-#         return None
-
-# # Main processing loop (similar to your original)
-# def main():
-#     inputFolder = 'uploads/images'
-#     outputFolder = 'uploads/images/completed'
-    
-#     # Create directories if they don't exist
-#     os.makedirs(inputFolder, exist_ok=True)
-#     os.makedirs(outputFolder, exist_ok=True)
-    
-#     logging.info("Starting crack detection service...")
-#     print("Crack detection service started. Monitoring for images...")
-    
-#     while True:
-#         try:
-#             inputPathsData = []
-#             outputPathsData = []
-            
-#             # Get list of files in input folder
-#             files = [f for f in os.listdir(inputFolder) 
-#                     if os.path.isfile(os.path.join(inputFolder, f)) 
-#                     and f.lower().endswith(('.png', '.jpg', '.jpeg', '.bmp', '.tiff'))]
-            
-#             if not files:
-#                 print("No images found. Waiting...")
-#                 time.sleep(60)
-#             else:
-#                 print(f"Found {len(files)} images to process")
-                
-#                 for imageName in files:
-#                     print(f"Processing: {imageName}")
-#                     optImg = identifyCrack(inputFolder, outputFolder, imageName)
-                    
-#                     if optImg:
-#                         inputPathsData.append(os.path.join(outputFolder, imageName))
-#                         outputPathsData.append(os.path.join(outputFolder, optImg))
-#                         print(f"Successfully processed: {imageName} -> {optImg}")
-#                     else:
-#                         print(f"Failed to process: {imageName}")
-                
-#                 if outputPathsData:
-#                     print(f"Completed processing {len(outputPathsData)} images:")
-#                     for path in outputPathsData:
-#                         print(f"  - {path}")
-#                     logging.info(f"Processed images: {outputPathsData}")
-                
-#         except Exception as e:
-#             logging.error(f"Error in main loop: {str(e)}")
-#             print(f"Error in main loop: {str(e)}")
-#             time.sleep(30)  # Wait before retrying
-
-# if __name__ == "__main__":
-#     main()
+#     app.run(host="0.0.0.0", port=5051)
