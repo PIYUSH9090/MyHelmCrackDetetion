@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - master
+      - slownessFix
   workflow_dispatch: # Enables manual trigger from the GitHub Actions tab
 jobs:
   build-and-push:
