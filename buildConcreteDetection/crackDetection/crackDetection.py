@@ -4,20 +4,12 @@ import numpy as np
 import scipy.ndimage
 import os
 import glob
+import shutil
+import time
+
 
 def orientated_non_max_suppression(mag, ang):
-    """
-    Applies orientated non-maximal suppression to the gradient magnitude.
-    This suppresses pixels that are not local maxima along the gradient direction.
-    
-    Args:
-        mag (np.array): Gradient magnitude image.
-        ang (np.array): Gradient angle image.
-        
-    Returns:
-        np.array: The magnitude image after non-maximal suppression.
-    """
-    ang_quant = np.round(ang / (np.pi/4)) % 4
+    ang_quant = np.round(ang / (np.pi / 4)) % 4
     winE = np.array([[0, 0, 0], [1, 1, 1], [0, 0, 0]])
     winSE = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1]])
     winS = np.array([[0, 1, 0], [0, 1, 0], [0, 1, 0]])
@@ -34,38 +26,18 @@ def orientated_non_max_suppression(mag, ang):
     mag[ang_quant == 3] = magSW[ang_quant == 3]
     return mag
 
+
 def non_max_suppression(data, win):
-    """
-    Performs non-maximal suppression on a 2D array.
-    
-    Args:
-        data (np.array): Input image data.
-        win (np.array): The footprint (window) for the maximum filter.
-        
-    Returns:
-        np.array: The data with non-maxima suppressed (set to 0).
-    """
-    data_max = scipy.ndimage.filters.maximum_filter(data, footprint=win, mode='constant')
+    data_max = scipy.ndimage.filters.maximum_filter(data, footprint=win, mode="constant")
     data_max[data != data_max] = 0
     return data_max
 
+
 def process_image(image_path, with_nmsup=True):
-    """
-    Processes a single image file to detect cracks and edges.
-    
-    Args:
-        image_path (str): The full path to the image file.
-        with_nmsup (bool): Whether to apply non-maximal suppression.
-        
-    Returns:
-        np.array: The processed image as a NumPy array.
-    """
     print(f"Processing {os.path.basename(image_path)}...")
-    
     gray_image = cv2.imread(image_path, 0)
-    
     if gray_image is None:
-        print(f"Warning: Could not read image at {image_path}. Skipping.")
+        print(f"Warning: Could not read {image_path}, skipping.")
         return None
 
     fudgefactor = 1.3
@@ -88,56 +60,60 @@ def process_image(image_path, with_nmsup=True):
         mag = orientated_non_max_suppression(mag, ang)
         mag[mag > 0] = 255
         mag = mag.astype(np.uint8)
-        
     else:
         mag = cv2.normalize(mag, None, 0, 255, cv2.NORM_MINMAX)
 
     kernel = np.ones((5, 5), np.uint8)
     result = cv2.morphologyEx(mag, cv2.MORPH_CLOSE, kernel)
-    
     return result
 
+
 def main():
-    """
-    Main function to handle batch processing of images.
-    """
-    input_folder = 'uploads/images/'
-    output_folder = 'uploads/images/completed/'
+    input_folder = "uploads/images/"
+    output_folder = os.path.join(input_folder, "completed")
 
-    # Create the output directory if it doesn't exist
-    if not os.path.exists(output_folder):
-        print(f"Creating output directory: {output_folder}")
-        os.makedirs(output_folder)
+    os.makedirs(input_folder, exist_ok=True)
 
-    # Get a list of all image files in the input folder
-    image_files = glob.glob(os.path.join(input_folder, '*.*'))
+    while True:
+        image_files = glob.glob(os.path.join(input_folder, "*.*"))
 
-    if not image_files:
-        print(f"No images found in the input folder: {input_folder}")
-        return
+        if not image_files:
+            time.sleep(5)  # wait before checking again
+            continue
 
-    # Process each image in the folder
-    for image_path in image_files:
-        # Check if the file is an image by trying to read it with OpenCV
-        try:
-            # Process the image
-            processed_image = process_image(image_path)
-            
-            if processed_image is not None:
-                # Construct the output path
+        # Create "completed" folder ONLY when needed
+        if not os.path.exists(output_folder):
+            print(f"Creating output folder: {output_folder}")
+            os.makedirs(output_folder)
+
+        for image_path in image_files:
+            try:
                 filename = os.path.basename(image_path)
-                output_path = os.path.join(output_folder, filename)
-                
-                # Save the processed image
-                cv2.imwrite(output_path, processed_image)
-                print(f"Saved processed image to {output_path}")
+                name, ext = os.path.splitext(filename)
+                processed_name = f"{name}-processed{ext}"
 
-        except Exception as e:
-            print(f"An error occurred while processing {image_path}: {e}")
+                # process image
+                processed = process_image(image_path)
+                if processed is not None:
+                    temp_path = os.path.join("/tmp", processed_name)
+                    cv2.imwrite(temp_path, processed)
+
+                    final_path = os.path.join(output_folder, processed_name)
+                    shutil.move(temp_path, final_path)
+
+                    # also move original image into completed folder
+                    shutil.move(image_path, os.path.join(output_folder, filename))
+
+                    print(f"Processed and moved {filename} → {processed_name}")
+
+            except Exception as e:
+                print(f"Error processing {image_path}: {e}")
+
+        time.sleep(2)  # short pause before next check
+
 
 if __name__ == "__main__":
     main()
-
 
 
 
