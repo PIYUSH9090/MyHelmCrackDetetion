@@ -24,4 +24,12 @@ spec:
             - mountPath: "/app/uploads/images"
               name: concrete-images-pv-nfs
           ports:
-          - containerPort: 8082
+            - containerPort: 8082
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8082
+            initialDelaySeconds: 5     # wait 5s after container starts
+            periodSeconds: 10          # check every 10s
+            timeoutSeconds: 3          # each probe times out after 3s
+            failureThreshold: 3        # mark pod unready after 3 failures
