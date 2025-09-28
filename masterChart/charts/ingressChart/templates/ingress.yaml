@@ -12,7 +12,7 @@ spec:
     - host: concretecrackgallery.online
       http:
         paths:
-          - path: /
+          - path: /gallery
             pathType: Prefix
             backend:
               service:

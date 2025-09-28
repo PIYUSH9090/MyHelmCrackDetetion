@@ -25,9 +25,9 @@ spec:
               name: concrete-images-pv-nfs
           ports:
           - containerPort: 8081
-          readinessProbe:
-            httpGet:
-              path: /ready
-              port: 8081
-            initialDelaySeconds: 5
-            periodSeconds: 10
+          # readinessProbe:
+          #   httpGet:
+          #     path: /ready
+          #     port: 8081
+          #   initialDelaySeconds: 5
+          #   periodSeconds: 10
