@@ -66,7 +66,7 @@ while 1:
         os.mkdir('uploads/images/completed')
     
     if not files:
-        time.sleep(60)
+        time.sleep(2)
     else:
         for imageName in files:
             optImg = identifyCrack(inputFolder,outputFolder,imageName)
