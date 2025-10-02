@@ -1,36 +1,31 @@
-# Use stable Python LTS
-FROM python:3.12.3
+# Use stable Python LTS (slim to reduce size)
+FROM python:3.10-slim
 
 # Set environment variables
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
-# Install system dependencies for OpenCV
+# Install system dependencies required for OpenCV
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     libgl1 \
     libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
-# Create app directory
+# Set working directory
 WORKDIR /app
 
-# Copy requirements inline (no separate requirements.txt needed)
-RUN pip install --no-cache-dir opencv-python-headless numpy scipy
+# Install Python dependencies
+RUN pip install --no-cache-dir opencv-python-headless numpy
 
-# Copy your script
+# Copy your script into container
 COPY crackDetection.py /app/
 
-# Expose port (informational only, script does not serve HTTP)
+# Expose port (informational only; script runs as background processor)
 EXPOSE 8081
 
-# Run script when container starts
+# Run script on container start
 CMD ["python", "crackDetection.py"]
-
-
-
-
-
 
 
 
