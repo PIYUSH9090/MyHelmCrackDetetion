@@ -1,21 +1,28 @@
-# Docker will install python
-FROM python:3.8.10
+# Use stable Python LTS (slim to reduce size)
+FROM python:3.10-slim
 
-# Now working directory is app 
+# Set environment variables
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+# Install system dependencies required for OpenCV
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    libgl1 \
+    libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set working directory
 WORKDIR /app
 
-# Installing some useful libraries
-RUN apt update -y
-RUN apt install -y libgl1-mesa-glx
-RUN pip3 install opencv-python
-RUN pip3 install opencv-contrib-python
+# Install Python dependencies
+RUN pip install --no-cache-dir opencv-python-headless numpy
 
-COPY requirements.txt /app
-# Installing dependences from requirements.txt
-RUN pip install -r requirements.txt
+# Copy your script into container
+COPY crackDetection.py /app/
 
-# Then data will cpoied from current to app directory
-COPY . /app
+# Expose port (informational only; script runs as background processor)
+EXPOSE 8081
 
-# It will run the python program on this server($PORT) - we can change it to any port but not 80 because it is already used by ingress
-CMD python crackDetection.py runserver 0.0.0.0:8081
+# Run script on container start
+CMD ["python", "crackDetection.py"]
