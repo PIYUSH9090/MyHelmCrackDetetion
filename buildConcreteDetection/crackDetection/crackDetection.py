@@ -55,22 +55,29 @@ def identifyCrack(inputFolder,outputFolder, inputImage):
         logging.error(e)
 
 
+# Define the input and output folder paths
 
 inputFolder = 'uploads/images'
 outputFolder = 'uploads/images/completed'
+# Infinite loop to continuously monitor the input folder for new images
 while 1:
     inputPathsData = []
     outputPathsData = []
+    # Get all files in the input folder (ignoring subdirectories)
     files = [f for f in os.listdir('./'+inputFolder) if os.path.isfile(os.path.join('./'+inputFolder, f))]
+    # Create output folder if it doesn't already exist
     if not os.path.isdir('uploads/images/completed'):
         os.mkdir('uploads/images/completed')
-    
+
+    # If no new files are found, wait for 2 seconds before checking again
     if not files:
         time.sleep(2)
     else:
+        # Process each new image found in the input folder
         for imageName in files:
             optImg = identifyCrack(inputFolder,outputFolder,imageName)
             if optImg:
+                # Keep track of input and output image paths for logging
                 inputPathsData.append(outputFolder+'/'+imageName)
                 outputPathsData.append(outputFolder+'/'+optImg)
         print(outputPathsData);
