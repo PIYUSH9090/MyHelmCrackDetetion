@@ -1,5 +1,5 @@
 provider "google" {
-  project = "concrete-detection-7"
+  project = "concrete-detection-8"
   region  = "us-central1"
 }
 
@@ -36,7 +36,7 @@ output "kubectl_config" {
   value = <<EOT
   gcloud container clusters get-credentials ${google_container_cluster.crack-detection-cluster.name} \
     --region ${google_container_cluster.crack-detection-cluster.location} \
-    --project "concrete-detection-6-461512"
+    --project "concrete-detection-8"
   EOT
   sensitive = true
 }

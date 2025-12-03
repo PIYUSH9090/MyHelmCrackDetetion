@@ -1,7 +1,7 @@
 variable "project_id" {
   description = "The GCP project ID where resources will be created"
   type        = string
-  default     = "concrete-detection-7"
+  default     = "concrete-detection-8"
 }
 variable "region" {
   default = "us-central1"
