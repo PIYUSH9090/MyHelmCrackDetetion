@@ -111,6 +111,7 @@ Pipeline starts and completes successfully:
 App-specific service account will be visible under **IAM & Admin → Service Accounts**:  
 ![GCP SA Created Screenshot](docScreenshots/8-app-specific-sa.png)
 
+Now follow same [step 3](https://github.com/EmpowerInnovate/HelmCrackDetetion/blob/master/ConcreteDetectionFromScratch.md#3%EF%B8%8F%E2%83%A3-create--download-service-account-key) for this newly created service account.
 ---
 
 ## 7️⃣ Terraform: Provision GKE Cluster
