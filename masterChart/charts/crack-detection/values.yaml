@@ -5,3 +5,6 @@
 # image:
 #   repository: empower9090/crack-detection-logic
 #   tag: latest
+
+global:
+  crackDetectionImage: empower9090/crack-detection-logic:latest

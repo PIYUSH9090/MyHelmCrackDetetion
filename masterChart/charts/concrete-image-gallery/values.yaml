@@ -4,3 +4,6 @@
 # image:
 #   repository: empower9090/concrete-image-gallery-logic
 #   tag: latest
+
+global:
+  concreteGalleryImage: empower9090/concrete-image-gallery-logic:latest
