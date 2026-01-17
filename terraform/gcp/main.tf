@@ -6,7 +6,7 @@ provider "google" {
 resource "google_container_cluster" "crack-detection-cluster" {
   name     = "crack-detection-cluster"
   location = "us-central1-a"
-  initial_node_count = 2
+  initial_node_count = 3
   deletion_protection = var.deletion_protection
   network            = "default"
   subnetwork         = "default"
