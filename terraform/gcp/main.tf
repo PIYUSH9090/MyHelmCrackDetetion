@@ -5,27 +5,21 @@ provider "google" {
 
 resource "google_container_cluster" "crack-detection-cluster" {
   name     = "crack-detection-cluster"
-  location = "us-central1-a"  # Zonal (not regional)
-  initial_node_count = 1      # <== CHANGED: 1 node only
-  
-  # Minimal machine type
+  location = "us-central1-a"
+
+  initial_node_count = 1
+
   node_config {
-    machine_type = "e2-medium"  # 2 vCPU, 4GB RAM (vs default e2-standard-4)
-    disk_size_gb = 20           # <== ADD: Reduce from default 100GB
+    machine_type = "e2-medium"
+    disk_size_gb = 20
   }
-  
+
   deletion_protection = var.deletion_protection
-  network            = "default"
-  subnetwork         = "default"
-  
+  network    = "default"
+  subnetwork = "default"
+
   release_channel {
     channel = "REGULAR"
-  }
-  
-  # Enable IP aliasing to save IP quota
-  ip_allocation_policy {
-    cluster_secondary_range_name  = "pods"
-    services_secondary_range_name = "services"
   }
 }
 
