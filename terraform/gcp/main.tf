@@ -3,20 +3,18 @@ provider "google" {
   region  = "us-central1"
 }
 
-resource "google_container_cluster" "crack-detection-cluster" {
+resource "google_container_cluster" "crack_detection" {
   name     = "crack-detection-cluster"
   location = "us-central1-a"
 
-  initial_node_count = 1
+  # IMPORTANT: no default node pool
+  remove_default_node_pool = true
+  initial_node_count       = 1
 
-  node_config {
-    machine_type = "e2-medium"
-    disk_size_gb = 20
-  }
-
-  deletion_protection = var.deletion_protection
   network    = "default"
   subnetwork = "default"
+
+  deletion_protection = var.deletion_protection
 
   release_channel {
     channel = "REGULAR"
