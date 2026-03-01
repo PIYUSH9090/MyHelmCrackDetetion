@@ -24,18 +24,6 @@ provider "digitalocean" {
   token = var.digitalocean_token
 }
 
-variable "DO_bucket_access_key" {
-  description = "DO Bucket Access Key"
-  type        = string
-  sensitive   = true
-}
-
-variable "DO_bucket_secret_key" {
-  description = "DO Bucket Secret Key"
-  type        = string
-  sensitive   = true
-}
-
 variable "digitalocean_token" {
   description = "DigitalOcean API Token"
   type        = string
