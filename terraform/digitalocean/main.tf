@@ -31,18 +31,6 @@ variable "digitalocean_token" {
   sensitive   = true
 }
 
-variable "DO_bucket_access_key" {
-  description = "DigitalOcean Spaces access key (used by S3 backend)"
-  type        = string
-  sensitive   = true
-}
-
-variable "DO_bucket_secret_key" {
-  description = "DigitalOcean Spaces secret key (used by S3 backend)"
-  type        = string
-  sensitive   = true
-}
-
 variable "cluster_name" {
   description = "Name of the Kubernetes cluster"
   default     = "crack-detection-cluster"
