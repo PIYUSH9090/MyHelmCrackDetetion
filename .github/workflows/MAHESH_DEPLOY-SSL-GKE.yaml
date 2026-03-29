@@ -1,4 +1,4 @@
-name: GKE-SSL-deploy crack detection 
+name: Mahesh-GKE-SSL-deploy crack detection 
 
 # Triggered manually from the GitHub Actions tab
 on:
