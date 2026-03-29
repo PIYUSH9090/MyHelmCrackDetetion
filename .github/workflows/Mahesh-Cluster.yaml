@@ -63,6 +63,9 @@ jobs:
         gcloud config set project concrete-detection-1-491711
         echo "GOOGLE_CREDENTIALS=${{ secrets.MAHESH_GCP_CD_2_SA_KEY }}" | terraform env new gcp
 
+    - name: Setup GCP Credentials
+      run: echo '${{ secrets.MAHESH_GCP_CD_2_SA_KEY }}' > $HOME/gcp-key.json
+
     # ==== INIT FIRST ====
     - name: Terraform Init
       run: |
@@ -71,7 +74,8 @@ jobs:
             -backend-config="access_key=${{ secrets.MAHESH_ACCESS_KEY_ID }}" \
             -backend-config="secret_key=${{ secrets.MAHESH_SECRET_ACCESS_KEY }}"
         else
-          terraform init -input=false
+          terraform init -input=false \
+            -backend-config="credentials=$HOME/gcp-key.json"
         fi
       working-directory: ${{ steps.setdir.outputs.dir }}
 
@@ -144,7 +148,8 @@ jobs:
             -backend-config="access_key=${{ secrets.MAHESH_ACCESS_KEY_ID }}" \
             -backend-config="secret_key=${{ secrets.MAHESH_SECRET_ACCESS_KEY }}"
         else
-          terraform init -input=false
+          terraform init -input=false \
+            -backend-config="credentials=$HOME/gcp-key.json"
         fi
       working-directory: ${{ steps.setdir.outputs.dir }}
 
