@@ -1,7 +1,7 @@
 terraform {
   backend "gcs" {
     bucket = "crack-detection-terraform"  # Replace with your manually created bucket name
-    prefix = "gcp-bootstrap/terraform"
+    prefix = "gcp-bootstrap-mahesh/terraform"
   }
 }
 
