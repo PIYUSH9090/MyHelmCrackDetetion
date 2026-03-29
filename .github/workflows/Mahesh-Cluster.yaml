@@ -60,7 +60,7 @@ jobs:
     - name: Set GCP Project
       if: ${{ github.event.inputs.provider == 'gcp' }}
       run: |
-        gcloud config set project concrete-detection-8
+        gcloud config set project concrete-detection-1-491711
         echo "GOOGLE_CREDENTIALS=${{ secrets.MAHESH_GCP_CD_2_SA_KEY }}" | terraform env new gcp
 
     # ==== INIT FIRST ====
@@ -134,7 +134,7 @@ jobs:
     - name: Set GCP Project
       if: ${{ matrix.provider == 'gcp' }}
       run: |
-        gcloud config set project concrete-detection-8
+        gcloud config set project concrete-detection-1-491711
 
     # ==== INIT FIRST ====
     - name: Terraform Init
