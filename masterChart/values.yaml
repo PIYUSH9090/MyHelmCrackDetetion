@@ -1,7 +1,7 @@
 global:
-  imageUploadImage: empower9090/image-upload-logic:latest
-  crackDetectionImage: empower9090/crack-detection-logic:latest
-  concreteGalleryImage: empower9090/concrete-image-gallery-logic:latest
+  imageUploadImage: maheshrajannan/image-upload-logic:latest
+  crackDetectionImage: maheshrajannan/crack-detection-logic:latest
+  concreteGalleryImage: maheshrajannan/concrete-image-gallery-logic:latest
 
 
 
