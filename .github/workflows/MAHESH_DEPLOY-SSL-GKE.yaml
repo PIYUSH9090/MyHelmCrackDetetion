@@ -60,7 +60,7 @@ jobs:
     
     - name: Create global static IP (if not exists)
       run: |
-        IP_NAME="concrete-gallery-ip"
+        IP_NAME="concrete-detection-ip"
         GCP_PROJECT="${{ secrets.MAHESH_GCP_PROJECT_ID }}"
         echo "Checking if static IP '$IP_NAME' exists..."
         EXISTING_IP=$(gcloud compute addresses describe $IP_NAME --global --project=$GCP_PROJECT --format="value(address)" 2>/dev/null || true)
