@@ -19,13 +19,18 @@ on:
         options:
         - apply
         - destroy
+      secret_profile:
+        description: "Secret profile to use"
+        required: true
+        default: "mahesh"
+        type: choice
+        options:
+        - mahesh
+        - team
 
 env:
   TF_GCP_DIR: ./terraform/gcp-mahesh
   TF_DO_DIR: ./terraform/digitalocean-mahesh
-  TF_VAR_digitalocean_token: ${{ secrets.MAHESH_DIGITALOCEAN_ACCESS_TOKEN }}
-  # TF_VAR_DO_bucket_access_key: ${{ secrets.MAHESH_ACCESS_KEY_ID }}
-  # TF_VAR_DO_bucket_secret_key: ${{ secrets.MAHESH_SECRET_ACCESS_KEY }}
 
 jobs:
   provision-cluster:
@@ -35,6 +40,20 @@ jobs:
     steps:
     - name: Checkout Repository
       uses: actions/checkout@v4
+
+    - name: Set credentials from profile
+      run: |
+        if [[ "${{ github.event.inputs.secret_profile }}" == "mahesh" ]]; then
+          echo "GCP_KEY=${{ secrets.MAHESH_GCP_CD_2_SA_KEY }}" >> $GITHUB_ENV
+          echo "DO_TOKEN=${{ secrets.MAHESH_DIGITALOCEAN_ACCESS_TOKEN }}" >> $GITHUB_ENV
+          echo "DO_ACCESS_KEY=${{ secrets.MAHESH_ACCESS_KEY_ID }}" >> $GITHUB_ENV
+          echo "DO_SECRET_KEY=${{ secrets.MAHESH_SECRET_ACCESS_KEY }}" >> $GITHUB_ENV
+        else
+          echo "GCP_KEY=${{ secrets.TEAM_GCP_SA_KEY }}" >> $GITHUB_ENV
+          echo "DO_TOKEN=${{ secrets.TEAM_DIGITALOCEAN_ACCESS_TOKEN }}" >> $GITHUB_ENV
+          echo "DO_ACCESS_KEY=${{ secrets.TEAM_ACCESS_KEY_ID }}" >> $GITHUB_ENV
+          echo "DO_SECRET_KEY=${{ secrets.TEAM_SECRET_ACCESS_KEY }}" >> $GITHUB_ENV
+        fi
 
     - name: Setup Terraform
       uses: hashicorp/setup-terraform@v3
@@ -55,24 +74,25 @@ jobs:
       if: ${{ github.event.inputs.provider == 'gcp' }}
       uses: google-github-actions/auth@v2  # Updated to v2
       with:
-        credentials_json: ${{ secrets.MAHESH_GCP_CD_2_SA_KEY }}
+        credentials_json: ${{ env.GCP_KEY }}
 
     - name: Set GCP Project
       if: ${{ github.event.inputs.provider == 'gcp' }}
       run: |
         gcloud config set project concrete-detection-1-491711
-        echo "GOOGLE_CREDENTIALS=${{ secrets.MAHESH_GCP_CD_2_SA_KEY }}" | terraform env new gcp
 
     - name: Setup GCP Credentials
-      run: echo '${{ secrets.MAHESH_GCP_CD_2_SA_KEY }}' > $HOME/gcp-key.json
+      if: ${{ github.event.inputs.provider == 'gcp' }}
+      run: echo '${{ env.GCP_KEY }}' > $HOME/gcp-key.json
 
     # ==== INIT FIRST ====
     - name: Terraform Init
       run: |
         if [[ "${{ github.event.inputs.provider }}" == "digitalocean" ]]; then
+          echo "TF_VAR_digitalocean_token=${{ env.DO_TOKEN }}" >> $GITHUB_ENV
           terraform init -input=false \
-            -backend-config="access_key=${{ secrets.MAHESH_ACCESS_KEY_ID }}" \
-            -backend-config="secret_key=${{ secrets.MAHESH_SECRET_ACCESS_KEY }}"
+            -backend-config="access_key=${{ env.DO_ACCESS_KEY }}" \
+            -backend-config="secret_key=${{ env.DO_SECRET_KEY }}"
         else
           terraform init -input=false \
             -backend-config="credentials=$HOME/gcp-key.json"
@@ -130,6 +150,20 @@ jobs:
     - name: Checkout Repository
       uses: actions/checkout@v4
 
+    - name: Set credentials from profile
+      run: |
+        if [[ "${{ github.event.inputs.secret_profile }}" == "mahesh" ]]; then
+          echo "GCP_KEY=${{ secrets.MAHESH_GCP_CD_2_SA_KEY }}" >> $GITHUB_ENV
+          echo "DO_TOKEN=${{ secrets.MAHESH_DIGITALOCEAN_ACCESS_TOKEN }}" >> $GITHUB_ENV
+          echo "DO_ACCESS_KEY=${{ secrets.MAHESH_ACCESS_KEY_ID }}" >> $GITHUB_ENV
+          echo "DO_SECRET_KEY=${{ secrets.MAHESH_SECRET_ACCESS_KEY }}" >> $GITHUB_ENV
+        else
+          echo "GCP_KEY=${{ secrets.TEAM_GCP_SA_KEY }}" >> $GITHUB_ENV
+          echo "DO_TOKEN=${{ secrets.TEAM_DIGITALOCEAN_ACCESS_TOKEN }}" >> $GITHUB_ENV
+          echo "DO_ACCESS_KEY=${{ secrets.TEAM_ACCESS_KEY_ID }}" >> $GITHUB_ENV
+          echo "DO_SECRET_KEY=${{ secrets.TEAM_SECRET_ACCESS_KEY }}" >> $GITHUB_ENV
+        fi
+
     - name: Setup Terraform
       uses: hashicorp/setup-terraform@v3
       with:
@@ -149,7 +183,7 @@ jobs:
       if: ${{ matrix.provider == 'gcp' }}
       uses: google-github-actions/auth@v2
       with:
-        credentials_json: ${{ secrets.MAHESH_GCP_CD_2_SA_KEY }}
+        credentials_json: ${{ env.GCP_KEY }}
 
     - name: Set GCP Project
       if: ${{ matrix.provider == 'gcp' }}
@@ -161,8 +195,8 @@ jobs:
       run: |
         if [[ "${{ matrix.provider }}" == "digitalocean" ]]; then
           terraform init -input=false \
-            -backend-config="access_key=${{ secrets.MAHESH_ACCESS_KEY_ID }}" \
-            -backend-config="secret_key=${{ secrets.MAHESH_SECRET_ACCESS_KEY }}"
+            -backend-config="access_key=${{ env.DO_ACCESS_KEY }}" \
+            -backend-config="secret_key=${{ env.DO_SECRET_KEY }}"
         else
           terraform init -input=false \
             -backend-config="credentials=$HOME/gcp-key.json"
@@ -173,7 +207,7 @@ jobs:
     - name: DigitalOcean Auth
       if: ${{ matrix.provider == 'digitalocean' }}
       run: |
-        echo "DIGITALOCEAN_ACCESS_TOKEN=${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}" >> $GITHUB_ENV
+        echo "TF_VAR_digitalocean_token=${{ env.DO_TOKEN }}" >> $GITHUB_ENV
 
     # ==== Terraform Plan/Apply ====
     - name: Terraform Validate
