@@ -97,21 +97,21 @@ jobs:
       run: terraform apply -auto-approve tfplan
       working-directory: ${{ steps.setdir.outputs.dir }}
 
-    # ==== Delete static IP on destroy (GCP only) ====
-    - name: Delete global static IP
-      if: ${{ github.event.inputs.action == 'destroy' && github.event.inputs.provider == 'gcp' }}
-      run: |
-        IP_NAME="concrete-detection-ip"
-        GCP_PROJECT="${{ secrets.MAHESH_GCP_PROJECT_ID }}"
-        echo "Checking if static IP '$IP_NAME' exists..."
-        EXISTING_IP=$(gcloud compute addresses describe $IP_NAME --global --project=$GCP_PROJECT --format="value(address)" 2>/dev/null || true)
-        if [[ -n "$EXISTING_IP" ]]; then
-          echo "Deleting static IP '$IP_NAME' ($EXISTING_IP)..."
-          gcloud compute addresses delete $IP_NAME --global --project=$GCP_PROJECT --quiet
-          echo "Static IP deleted."
-        else
-          echo "Static IP '$IP_NAME' not found, nothing to delete."
-        fi
+    # # ==== Delete static IP on destroy (GCP only) ====
+    # - name: Delete global static IP
+    #   if: ${{ github.event.inputs.action == 'destroy' && github.event.inputs.provider == 'gcp' }}
+    #   run: |
+    #     IP_NAME="concrete-detection-ip"
+    #     GCP_PROJECT="${{ secrets.MAHESH_GCP_PROJECT_ID }}"
+    #     echo "Checking if static IP '$IP_NAME' exists..."
+    #     EXISTING_IP=$(gcloud compute addresses describe $IP_NAME --global --project=$GCP_PROJECT --format="value(address)" 2>/dev/null || true)
+    #     if [[ -n "$EXISTING_IP" ]]; then
+    #       echo "Deleting static IP '$IP_NAME' ($EXISTING_IP)..."
+    #       gcloud compute addresses delete $IP_NAME --global --project=$GCP_PROJECT --quiet
+    #       echo "Static IP deleted."
+    #     else
+    #       echo "Static IP '$IP_NAME' not found, nothing to delete."
+    #     fi
 
     - name: Cleanup tfplan
       if: always()
