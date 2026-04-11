@@ -10,7 +10,7 @@ spec:
   template:
     metadata:
       labels:
-        app: concrete-image-gallery-pod
+        {{- toYaml .Values.labels | nindent 8 }}
       annotations:
         litmuschaos.io/chaos: "true"
     spec:
