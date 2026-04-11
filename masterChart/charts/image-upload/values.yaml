@@ -7,3 +7,6 @@
 
 global:
   imageUploadImage: empower9090/image-upload-logic:latest
+
+labels:
+  app: image-upload-pod

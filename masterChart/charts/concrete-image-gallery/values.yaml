@@ -7,3 +7,6 @@
 
 global:
   concreteGalleryImage: empower9090/concrete-image-gallery-logic:latest
+
+labels:
+  app: concrete-image-gallery-pod

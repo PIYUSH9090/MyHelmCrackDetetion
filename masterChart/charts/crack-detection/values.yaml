@@ -8,3 +8,6 @@
 
 global:
   crackDetectionImage: empower9090/crack-detection-logic:latest
+
+labels:
+  app: crack-detection-pod
