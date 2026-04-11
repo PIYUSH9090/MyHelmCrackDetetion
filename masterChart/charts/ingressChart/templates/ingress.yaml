@@ -9,7 +9,7 @@ metadata:
 spec:
   ingressClassName: gce 
   rules:
-    - host: concretecrackgallery.online
+    - host: mahesh.concretecrackgallery.online
       http:
         paths:
           - path: /

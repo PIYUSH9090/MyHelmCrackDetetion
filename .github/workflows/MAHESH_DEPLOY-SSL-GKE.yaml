@@ -82,7 +82,7 @@ jobs:
         
     - name: Wait for Ingress IP & Create/Update Cloud DNS A Record
       run: |
-        DOMAIN_NAME="concretecrackgallery.online"
+        DOMAIN_NAME="mahesh.concretecrackgallery.online"
         DNS_ZONE_NAME="concrete-zone"
         TTL=300
         GCP_PROJECT="${{ secrets.MAHESH_GCP_PROJECT_ID }}"
