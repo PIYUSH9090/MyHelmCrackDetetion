@@ -97,6 +97,16 @@ jobs:
         run: terraform apply -auto-approve tfplan
         working-directory: ${{ steps.setdir.outputs.dir }}
 
+      # ==== Print cluster connect URL after apply (GCP only) ====
+      - name: Output cluster connect command
+        if: ${{ github.event.inputs.action == 'apply' && github.event.inputs.provider == 'gcp' }}
+        run: |
+          echo "============================================"
+          echo "  GKE Cluster Connect Command"
+          echo "============================================"
+          echo "gcloud container clusters get-credentials ${{ secrets.MAHESH_GKE_CLUSTER_NAME }} --zone ${{ secrets.MAHESH_GKE_CLUSTER_ZONE }} --project ${{ secrets.MAHESH_GCP_PROJECT_ID }}"
+          echo "============================================"
+
       # ==== Delete static IP on destroy (GCP only) ====
       - name: Delete global static IP
         if: ${{ github.event.inputs.action == 'destroy' && github.event.inputs.provider == 'gcp' }}
@@ -192,6 +202,16 @@ jobs:
       - name: Terraform Apply
         run: terraform apply -auto-approve tfplan
         working-directory: ${{ steps.setdir.outputs.dir }}
+
+      # ==== Print cluster connect URL after apply (GCP only) ====
+      - name: Output cluster connect command
+        if: ${{ github.event.inputs.action == 'apply' && matrix.provider == 'gcp' }}
+        run: |
+          echo "============================================"
+          echo "  GKE Cluster Connect Command"
+          echo "============================================"
+          echo "gcloud container clusters get-credentials ${{ secrets.MAHESH_GKE_CLUSTER_NAME }} --zone ${{ secrets.MAHESH_GKE_CLUSTER_ZONE }} --project ${{ secrets.MAHESH_GCP_PROJECT_ID }}"
+          echo "============================================"
 
       # ==== Delete static IP on destroy (GCP only) ====
       - name: Delete global static IP
