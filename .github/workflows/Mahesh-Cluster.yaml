@@ -104,7 +104,7 @@ jobs:
           echo "============================================"
           echo "  GKE Cluster Connect Command"
           echo "============================================"
-          echo "gcloud container clusters get-credentials ${{ secrets.MAHESH_GKE_CLUSTER_NAME }} --zone ${{ secrets.MAHESH_GKE_CLUSTER_ZONE }} --project ${{ secrets.MAHESH_GCP_PROJECT_ID }}"
+          echo "gcloud container clusters get-credentials crack-detection-cluster --zone us-central1-a --project concrete-detection-1-491711"
           echo "============================================"
 
       # ==== Delete static IP on destroy (GCP only) ====
@@ -210,7 +210,7 @@ jobs:
           echo "============================================"
           echo "  GKE Cluster Connect Command"
           echo "============================================"
-          echo "gcloud container clusters get-credentials ${{ secrets.MAHESH_GKE_CLUSTER_NAME }} --zone ${{ secrets.MAHESH_GKE_CLUSTER_ZONE }} --project ${{ secrets.MAHESH_GCP_PROJECT_ID }}"
+          echo "gcloud container clusters get-credentials crack-detection-cluster --zone us-central1-a --project concrete-detection-1-491711"
           echo "============================================"
 
       # ==== Delete static IP on destroy (GCP only) ====
