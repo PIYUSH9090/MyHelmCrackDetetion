@@ -112,7 +112,7 @@ jobs:
         if: ${{ github.event.inputs.action == 'destroy' && github.event.inputs.provider == 'gcp' }}
         run: |
           IP_NAME="concrete-detection-ip"
-          GCP_PROJECT="${{ vars.MAHESH_GCP_PROJECT }}"
+          GCP_PROJECT="${{ secrets.MAHESH_GCP_PROJECT_ID }}"
           echo "Checking if static IP '$IP_NAME' exists..."
           EXISTING_IP=$(gcloud compute addresses describe $IP_NAME --global --project=$GCP_PROJECT --format="value(address)" 2>/dev/null || true)
           if [[ -n "$EXISTING_IP" ]]; then
@@ -218,7 +218,7 @@ jobs:
         if: ${{ github.event.inputs.action == 'destroy' && matrix.provider == 'gcp' }}
         run: |
           IP_NAME="concrete-detection-ip"
-          GCP_PROJECT="${{ vars.MAHESH_GCP_PROJECT }}"
+          GCP_PROJECT="${{ secrets.MAHESH_GCP_PROJECT_ID }}"
           echo "Checking if static IP '$IP_NAME' exists..."
           EXISTING_IP=$(gcloud compute addresses describe $IP_NAME --global --project=$GCP_PROJECT --format="value(address)" 2>/dev/null || true)
           if [[ -n "$EXISTING_IP" ]]; then
