@@ -3,6 +3,18 @@ global:
   crackDetectionImage: maheshrajannan/crack-detection-logic:latest
   concreteGalleryImage: maheshrajannan/concrete-image-gallery-logic:latest
 
+concrete-image-gallery:
+  labels:
+    app: concrete-image-gallery-pod
+
+crack-detection:
+  labels:
+    app: crack-detection-pod
+
+image-upload:
+  labels:
+    app: image-upload-pod
+
 
 
 
