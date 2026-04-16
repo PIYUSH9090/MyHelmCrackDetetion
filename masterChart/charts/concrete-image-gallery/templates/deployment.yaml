@@ -2,6 +2,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: concrete-image-gallery-depl
+  labels:
+    {{- toYaml .Values.labels | nindent 4 }}
 spec:
   selector:
     matchLabels:

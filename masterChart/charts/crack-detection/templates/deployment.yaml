@@ -2,6 +2,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: crack-detection-depl
+  labels:
+    {{- toYaml .Values.labels | nindent 4 }}
 spec:
   selector:
     matchLabels:
@@ -19,7 +21,7 @@ spec:
       containers:
         - name: crack-detection-pod
           image: "{{ .Values.global.crackDetectionImage }}"
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: Always
           volumeMounts:
             - mountPath: "/app/uploads/images"
               name: concrete-images-pv-nfs

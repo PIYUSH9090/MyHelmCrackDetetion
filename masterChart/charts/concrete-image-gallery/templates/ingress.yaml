@@ -12,10 +12,10 @@ spec:
   ingressClassName: nginx
   tls:
     - hosts:
-        - concretecrackgallery.in
+        - mahesh.concretecrackgallery.in
       secretName: concrete-gallery-tls
   rules:
-    - host: concretecrackgallery.in
+    - host: mahesh.concretecrackgallery.in
       http:
         paths:
           - path: /  ## In the / root path this image gallery app will run
