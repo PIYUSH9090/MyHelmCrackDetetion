@@ -23,9 +23,7 @@ on:
 env:
   TF_GCP_DIR: ./terraform/gcp-mahesh
   TF_DO_DIR: ./terraform/digitalocean-mahesh
-  TF_VAR_digitalocean_token: ${{ secrets.MAHESH_MAHESH_DIGITALOCEAN_ACCESS_TOKEN }}
-  # TF_VAR_DO_bucket_access_key: ${{ secrets.MAHESH_ACCESS_KEY_ID }}
-  # TF_VAR_DO_bucket_secret_key: ${{ secrets.MAHESH_SECRET_ACCESS_KEY }}
+  TF_VAR_digitalocean_token: ${{ secrets.MAHESH_DIGITALOCEAN_ACCESS_TOKEN }}
 
 jobs:
   provision-cluster:
