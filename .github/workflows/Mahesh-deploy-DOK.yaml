@@ -1,4 +1,4 @@
-name: MAhesh DOK-deploy crack detection
+name: Mahesh DOK-deploy crack detection
 
 # Triggered manually from the GitHub Actions tab
 on:
@@ -49,7 +49,7 @@ jobs:
 
     - name: Authenticate with DigitalOcean
       run: |
-        doctl auth init -t ${{ secrets.MAHESH_MAHESH_DIGITALOCEAN_ACCESS_TOKEN }}
+        doctl auth init -t ${{ secrets.MAHESH_DIGITALOCEAN_ACCESS_TOKEN }}
 
     # Configure kubectl to connect to the DOKS cluster
     - name: Configure kubectl
