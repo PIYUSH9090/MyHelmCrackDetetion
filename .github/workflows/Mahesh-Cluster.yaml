@@ -66,8 +66,8 @@ jobs:
         run: |
           if [[ "${{ github.event.inputs.provider }}" == "digitalocean" ]]; then
             terraform init -input=false \
-              -backend-config="access_key=${{ secrets.MAHESH_ACCESS_KEY_ID }}" \
-              -backend-config="secret_key=${{ secrets.MAHESH_SECRET_ACCESS_KEY }}"
+              -backend-config="access_key=${{ secrets.MAHESH_DO_ACCESS_KEY_ID }}" \
+              -backend-config="secret_key=${{ secrets.MAHESH_DO_SECRET_ACCESS_KEY }}"
           else
             terraform init -input=false
           fi
@@ -165,8 +165,8 @@ jobs:
         run: |
           if [[ "${{ matrix.provider }}" == "digitalocean" ]]; then
             terraform init -input=false \
-              -backend-config="access_key=${{ secrets.MAHESH_ACCESS_KEY_ID }}" \
-              -backend-config="secret_key=${{ secrets.MAHESH_SECRET_ACCESS_KEY }}"
+              -backend-config="access_key=${{ secrets.MAHESH_DO_ACCESS_KEY_ID }}" \
+              -backend-config="secret_key=${{ secrets.MAHESH_DO_SECRET_ACCESS_KEY }}"
           else
             terraform init -input=false
           fi
