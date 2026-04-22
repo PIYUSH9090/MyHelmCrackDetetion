@@ -5,9 +5,11 @@ name: Create Kubernetes Cluster
 # ============================================================
 # GCP users:
 #   1. Get your service account JSON key file
-#   2. Base64 encode it:  base64 -w 0 your-key.json   (Linux/Mac)
-#                         [Convert]::ToBase64String([IO.File]::ReadAllBytes("key.json"))  (Windows)
-#   3. Fill in the GCP inputs below when triggering the workflow
+#   2. Base64 encode it into a SINGLE LINE (no line breaks):
+#      Linux:   base64 -w 0 key.json
+#      Mac:     base64 -i key.json | tr -d '\n'
+#      Windows: [Convert]::ToBase64String([IO.File]::ReadAllBytes("key.json"))
+#   3. Paste the single-line output into gcp_sa_key_base64 input
 #
 # DigitalOcean users:
 #   1. Get your API token from https://cloud.digitalocean.com/account/api/tokens
@@ -44,7 +46,7 @@ on:
         type: string
 
       gcp_sa_key_base64:
-        description: "[GCP] Service account key base64 encoded  (run: base64 -w 0 key.json)"
+        description: "[GCP] SA key base64 single-line. Linux: base64 -w 0 key.json | Mac: base64 -i key.json | tr -d '\\n'"
         required: false
         type: string
 
@@ -137,7 +139,7 @@ jobs:
 
       - name: Install gke-gcloud-auth-plugin
         if: ${{ github.event.inputs.provider == 'gcp' }}
-        run: gcloud components install gke-gcloud-auth-plugin
+        run: sudo apt-get install -y google-cloud-cli-gke-gcloud-auth-plugin
 
       # ==== Terraform Init ====
       - name: Terraform Init (GCP)
