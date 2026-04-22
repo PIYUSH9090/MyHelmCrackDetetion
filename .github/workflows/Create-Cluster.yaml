@@ -130,7 +130,7 @@ jobs:
         env:
           GCP_SA_KEY_BASE64: ${{ github.event.inputs.gcp_sa_key_base64 }}
         run: |
-          printf '%s' "$GCP_SA_KEY_BASE64" | base64 -d > $HOME/gcp-key.json
+          printf '%s' "$GCP_SA_KEY_BASE64" | tr -d '\n' | base64 -d > $HOME/gcp-key.json
           gcloud auth activate-service-account --key-file=$HOME/gcp-key.json
           gcloud config set project ${{ github.event.inputs.gcp_project_id }}
           echo "GOOGLE_APPLICATION_CREDENTIALS=$HOME/gcp-key.json" >> $GITHUB_ENV
