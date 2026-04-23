@@ -193,6 +193,21 @@ jobs:
           echo "gcloud container clusters get-credentials ${{ github.event.inputs.gcp_cluster_name }} --zone ${{ github.event.inputs.gcp_cluster_zone }} --project ${{ github.event.inputs.gcp_project_id }}"
           echo "============================================"
 
+      # ==== Post-destroy: delete SSL certificates ====
+      - name: Delete all SSL certificates
+        if: ${{ github.event.inputs.action == 'destroy' && github.event.inputs.provider == 'gcp' }}
+        run: |
+          GCP_PROJECT="${{ github.event.inputs.gcp_project_id }}"
+          echo "Fetching all SSL certificates..."
+          CERTS=$(gcloud compute ssl-certificates list --project=$GCP_PROJECT --format="value(name)" 2>/dev/null || true)
+          if [[ -z "$CERTS" ]]; then
+            echo "No SSL certificates found, nothing to delete."
+          else
+            echo "Deleting SSL certificates: $CERTS"
+            echo "$CERTS" | xargs -I {} gcloud compute ssl-certificates delete {} --project=$GCP_PROJECT --quiet
+            echo "All SSL certificates deleted."
+          fi
+
       # ==== Post-destroy: delete static IP ====
       - name: Delete global static IP
         if: ${{ github.event.inputs.action == 'destroy' && github.event.inputs.provider == 'gcp' }}

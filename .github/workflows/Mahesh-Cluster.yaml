@@ -101,6 +101,21 @@ jobs:
           echo "gcloud container clusters get-credentials crack-detection-cluster --zone us-central1-a --project ${{ vars.MAHESH_GCP_PROJECT }}"
           echo "============================================"
 
+      # ==== Delete SSL certificates on destroy (GCP only) ====
+      - name: Delete all SSL certificates
+        if: ${{ github.event.inputs.action == 'destroy' && github.event.inputs.provider == 'gcp' }}
+        run: |
+          GCP_PROJECT="${{ secrets.MAHESH_GCP_PROJECT_ID }}"
+          echo "Fetching all SSL certificates..."
+          CERTS=$(gcloud compute ssl-certificates list --project=$GCP_PROJECT --format="value(name)" 2>/dev/null || true)
+          if [[ -z "$CERTS" ]]; then
+            echo "No SSL certificates found, nothing to delete."
+          else
+            echo "Deleting SSL certificates: $CERTS"
+            echo "$CERTS" | xargs -I {} gcloud compute ssl-certificates delete {} --project=$GCP_PROJECT --quiet
+            echo "All SSL certificates deleted."
+          fi
+
       # ==== Delete static IP on destroy (GCP only) ====
       - name: Delete global static IP
         if: ${{ github.event.inputs.action == 'destroy' && github.event.inputs.provider == 'gcp' }}
@@ -205,6 +220,21 @@ jobs:
           echo "============================================"
           echo "gcloud container clusters get-credentials crack-detection-cluster --zone us-central1-a --project ${{ vars.MAHESH_GCP_PROJECT }}"
           echo "============================================"
+
+      # ==== Delete SSL certificates on destroy (GCP only) ====
+      - name: Delete all SSL certificates
+        if: ${{ github.event.inputs.action == 'destroy' && matrix.provider == 'gcp' }}
+        run: |
+          GCP_PROJECT="${{ secrets.MAHESH_GCP_PROJECT_ID }}"
+          echo "Fetching all SSL certificates..."
+          CERTS=$(gcloud compute ssl-certificates list --project=$GCP_PROJECT --format="value(name)" 2>/dev/null || true)
+          if [[ -z "$CERTS" ]]; then
+            echo "No SSL certificates found, nothing to delete."
+          else
+            echo "Deleting SSL certificates: $CERTS"
+            echo "$CERTS" | xargs -I {} gcloud compute ssl-certificates delete {} --project=$GCP_PROJECT --quiet
+            echo "All SSL certificates deleted."
+          fi
 
       # ==== Delete static IP on destroy (GCP only) ====
       - name: Delete global static IP
